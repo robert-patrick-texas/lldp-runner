@@ -32,6 +32,9 @@ update.
   systems the graph merges or splits, host-field and neighbor differences, and
   host data that only the flat view carries. It reads files only and needs only
   the Python standard library; exit status 0 means the views agree.
+- `tools/release_loc.py`: prints the Lines of Code table for a release tag's
+  GitHub notes. It runs cloc on `git archive` of the tag, so only tracked
+  first-party files are counted, and needs only the standard library.
 - `md-to-html.sh`: documentation conversion helper.
 
 ## Change checklist

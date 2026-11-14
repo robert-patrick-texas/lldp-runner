@@ -46,6 +46,17 @@ must compare the text manifest with the concatenated runtime/build uv arrays and
 reject any Windows marker. Generate/check the lock on Linux in the connected
 maintainer environment.
 
+## Dependency currency
+
+Every release cycle checks for and adopts the latest published version of
+Python, each runtime dependency, each development tool, and the build backend.
+Update the exact pins in `pyproject.toml` and the versioned `constraints/`
+file, regenerate the site lock, and run the complete validation. Hold a
+component back at its known-good version only when the new version fails tests
+and no simple fix is available. Name the held component, the failing version,
+and the obstacle in the release notes, and check again when its next version is
+published.
+
 ## Artifact exclusions
 
 Do not package:
@@ -79,3 +90,20 @@ being repeated as enduring product behavior.
 State exactly which checks passed, failed, or were not available. Include base
 and artifact hashes, test counts, schema versions, archive-root validation, and
 any limitation of the validation environment.
+
+## GitHub release notes
+
+GitHub renders every newline in a release body as a line break, so write each
+paragraph and list item on one line; do not paste the changelog's 80-column
+wrapping. Fenced code blocks keep their lines. Structure the notes as:
+
+1. One to three sentences summarizing the release.
+2. `New`, `Changed`, `Fixed`, and `Additional Notes`, in that order, omitting
+   any heading with nothing under it. Upgrading steps, downloads, the
+   validation report link, and the full diff link belong in `Additional Notes`.
+3. `Lines of Code`: the output of `tools/release_loc.py vX.Y.Z`, which runs
+   cloc on the files tracked at the tag and adds the statement that the counts
+   exclude external components and dependencies.
+4. `Versions`: Python, the runtime dependencies, uv, the build backend, and the
+   development tools, with the previous and new release versions in two
+   columns and each changed version in bold.

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Add `tools/release_loc.py`, which prints the Lines of Code table for a
+  release's GitHub notes. It runs cloc on `git archive` of the release tag, so
+  only first-party files tracked at that tag are counted, never virtual
+  environments, site lockfiles, or installed dependencies. Example
+  configuration files and the sourced `scripts/example.private` are counted
+  under their real languages.
+- Document in [`docs/dev/RELEASES.md`](docs/dev/RELEASES.md) that every
+  release cycle adopts the latest Python, dependency, tool, and build-backend
+  versions, holding one back only when it fails tests without a simple fix and
+  saying so in the release notes. Document the GitHub release notes structure:
+  summary, New, Changed, Fixed, Additional Notes, Lines of Code, and Versions,
+  with unwrapped lines.
+
 ## 0.39.1 - 2026-10-24
 
 - Add `tools/flat_graph_compare.py`, a read-only developer tool that derives a
