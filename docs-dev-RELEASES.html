@@ -272,6 +272,8 @@
 <p>Published project and development dependencies declare supported minimums so packaging metadata does not impose an artificial upper cap. Release-managed uv environments use exact versions under <code>[tool.uv].constraint-dependencies</code> and <code>build-constraint-dependencies</code>. Mirror those selections in the versioned file under <code>constraints/</code> and test that both sources remain identical.</p>
 <p>After extracting a release, the maintainer runs <code>uv lock</code> and then <code>uv sync --all-groups --locked</code> on the supported release platform. Record the uv, Python, and operating-system versions used. A dependency upgrade is a release change: update the constraints, regenerate the lock, and rerun static analysis, tests, archive validation, and production replay. Ordinary operators continue to use <code>--no-sync</code>.</p>
 <p>For a Linux release, the versioned constraint file identifies the exact package set validated on Linux. It must not retain a <code>sys_platform == 'win32'</code> entry or turn a Windows-only package such as Colorama into an unconditional/Linux requirement. Add a Linux marker only when a dependency is genuinely Linux-only; platform-neutral packages do not receive decorative markers. A regression test must compare the text manifest with the concatenated runtime/build uv arrays and reject any Windows marker. Generate/check the lock on Linux in the connected maintainer environment.</p>
+<h2 id="dependency-currency">Dependency currency</h2>
+<p>Every release cycle checks for and adopts the latest published version of Python, each runtime dependency, each development tool, and the build backend. Update the exact pins in <code>pyproject.toml</code> and the versioned <code>constraints/</code> file, regenerate the site lock, and run the complete validation. Hold a component back at its known-good version only when the new version fails tests and no simple fix is available. Name the held component, the failing version, and the obstacle in the release notes, and check again when its next version is published.</p>
 <h2 id="artifact-exclusions">Artifact exclusions</h2>
 <p>Do not package:</p>
 <pre class="text"><code>.git/
@@ -287,5 +289,13 @@ dist/
 <p>Keep historical entries intact except for factual or editorial corrections. Release-specific validation results belong in the validation report rather than being repeated as enduring product behavior.</p>
 <h2 id="release-report">Release report</h2>
 <p>State exactly which checks passed, failed, or were not available. Include base and artifact hashes, test counts, schema versions, archive-root validation, and any limitation of the validation environment.</p>
+<h2 id="github-release-notes">GitHub release notes</h2>
+<p>GitHub renders every newline in a release body as a line break, so write each paragraph and list item on one line; do not paste the changelog's 80-column wrapping. Fenced code blocks keep their lines. Structure the notes as:</p>
+<ol type="1">
+<li>One to three sentences summarizing the release.</li>
+<li><code>New</code>, <code>Changed</code>, <code>Fixed</code>, and <code>Additional Notes</code>, in that order, omitting any heading with nothing under it. Upgrading steps, downloads, the validation report link, and the full diff link belong in <code>Additional Notes</code>.</li>
+<li><code>Lines of Code</code>: the output of <code>tools/release_loc.py vX.Y.Z</code>, which runs cloc on the files tracked at the tag and adds the statement that the counts exclude external components and dependencies.</li>
+<li><code>Versions</code>: Python, the runtime dependencies, uv, the build backend, and the development tools, with the previous and new release versions in two columns and each changed version in bold.</li>
+</ol>
 </body>
 </html>

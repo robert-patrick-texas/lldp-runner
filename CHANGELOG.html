@@ -251,6 +251,11 @@
 <body>
 <nav class="doc-nav"><a href="index.html">Documentation index</a></nav>
 <h1 id="changelog">Changelog</h1>
+<h2 id="unreleased">Unreleased</h2>
+<ul>
+<li>Add <code>tools/release_loc.py</code>, which prints the Lines of Code table for a release's GitHub notes. It runs cloc on <code>git archive</code> of the release tag, so only first-party files tracked at that tag are counted, never virtual environments, site lockfiles, or installed dependencies. Example configuration files and the sourced <code>scripts/example.private</code> are counted under their real languages.</li>
+<li>Document in <a href="docs-dev-RELEASES.html"><code>docs/dev/RELEASES.md</code></a> that every release cycle adopts the latest Python, dependency, tool, and build-backend versions, holding one back only when it fails tests without a simple fix and saying so in the release notes. Document the GitHub release notes structure: summary, New, Changed, Fixed, Additional Notes, Lines of Code, and Versions, with unwrapped lines.</li>
+</ul>
 <h2 id="0391---2026-10-24">0.39.1 - 2026-10-24</h2>
 <ul>
 <li>Add <code>tools/flat_graph_compare.py</code>, a read-only developer tool that derives a flat host list from a <code>discovery.json</code> topology graph and compares it with <code>hosts[]</code>. It reports systems the graph merges or splits, host-field and neighbor-edge differences, duplicate flat neighbor rows, and the host data that only the flat view carries, as text or <code>--json</code>, to measure how far the graph is from replacing the flat view.</li>
