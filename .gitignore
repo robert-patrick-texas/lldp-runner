@@ -14,3 +14,9 @@ scripts/.private
 
 # Site lockfile: each installation runs `uv lock` against constraints/ (docs/INSTALL.md).
 uv.lock
+
+# Local notes and status files a developer keeps beside the tree; never committed
+/STATUS.md
+/CLAUDE.local.md
+/local-notes/
+.claude/settings.local.json
