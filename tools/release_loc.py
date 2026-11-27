@@ -15,7 +15,7 @@ into the release notes as one block; no line is hard-wrapped.
 Examples:
 
     tools/release_loc.py v0.39.1
-    tools/release_loc.py v0.40.0 --repo ~/lrun/lldp-runner
+    tools/release_loc.py v0.40.0 --repo ~/code/lrun/lldp-runner
 
 Exit status: 0 on success; 2 when git or cloc is missing or fails.
 """
