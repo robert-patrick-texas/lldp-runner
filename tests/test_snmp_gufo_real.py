@@ -25,7 +25,7 @@ def test_real_gufo_ipv6_constructor_smoke(config) -> None:
     # The deterministic fake-Gufo unit tests import this module with temporary
     # stubs. Force a clean import from the installed distribution for this smoke
     # test rather than reusing an earlier module-cache entry.
-    for name in ("lldp_runner.snmp.gufo", "gufo.snmp", "gufo"):
+    for name in ("lldp_runner.snmp.gufo", "gufo.snmp.aio", "gufo.snmp", "gufo"):
         sys.modules.pop(name, None)
     module = importlib.import_module("lldp_runner.snmp.gufo")
     credential = config.credentials["specific-v2"]

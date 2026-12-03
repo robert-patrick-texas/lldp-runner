@@ -191,6 +191,11 @@ failure as context.
 The same boundary applies to SNMPv2c and SNMPv3 because address construction is
 independent of the security model.
 
+Gufo SNMP 0.13.0 brackets a raw IPv6 literal itself, so construction succeeds
+on the first attempt and the compatibility path stays dormant. The path remains
+as containment. LLDP-Runner requires `gufo-snmp>=0.13.0`, which moved
+`SnmpSession` from `gufo.snmp` to `gufo.snmp.aio`.
+
 ## Phase and error model
 
 Backend failures carry one of these stable phases:

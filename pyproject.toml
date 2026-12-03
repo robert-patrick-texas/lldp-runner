@@ -10,7 +10,7 @@ authors = [{ name = "Network Operations" }]
 # caps merely to freeze current releases; test newer compatible versions instead.
 dependencies = [
   "cryptography>=50.0",
-  "gufo-snmp>=0.12.0",
+  "gufo-snmp>=0.13.0",
   "pysnmp>=7.1.29",
 ]
 
@@ -26,7 +26,7 @@ show-neighbors = "lldp_runner.cli:show_neighbors_main"
 dev = [
   "pytest>=8.4",
   "ruff>=0.16.0",
-  "ty>=0.0.63",
+  "ty>=1.1.0",
 ]
 
 [build-system]
@@ -39,19 +39,19 @@ link-mode = "copy"
 # Keep published dependency declarations broad while making maintainer-managed
 # Linux release environments reproducible at the exact versions used for 0.39.1.
 constraint-dependencies = [
-  "cryptography==50.0.1",
-  "gufo-snmp==0.12.0",
-  "pysnmp==7.1.29",
-  "iniconfig==2.3.0",
-  "packaging==25.0",
-  "pluggy==1.6.0",
-  "pygments==2.20.0",
-  "pytest==9.0.2",
-  "ruff==0.16.0",
-  "ty==0.0.63",
+  "cryptography==51.0.0",
+  "gufo-snmp==0.13.0",
+  "pysnmp==7.1.34",
+  "iniconfig==2.3.1",
+  "packaging==26.4",
+  "pluggy==1.7.0",
+  "pygments==2.21.0",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+  "ty==1.1.0",
 ]
 build-constraint-dependencies = [
-  "uv-build==0.12.5",
+  "uv-build==0.13.12",
 ]
 
 [tool.ruff]

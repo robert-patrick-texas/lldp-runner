@@ -209,9 +209,9 @@ def _varbind_pairs(var_binds: object) -> list[tuple[str, object]]:
     result: list[tuple[str, object]] = []
     for index, var_bind in enumerate(var_binds):
         try:
-            if len(var_bind) != 2:  # ty: ignore[invalid-argument-type]
+            if len(var_bind) != 2:
                 raise ValueError
-            oid, value = var_bind[0], var_bind[1]  # ty: ignore[not-subscriptable]
+            oid, value = var_bind[0], var_bind[1]
         except Exception as exc:
             raise SnmpMalformedResponseError(
                 f"SNMP response varbind {index} is not an OID/value pair"
@@ -735,7 +735,7 @@ class PySnmpClient:
         if status:
             status_text = self._safe_text(status) or status.__class__.__name__
             try:
-                index = int(error_index)  # ty: ignore[invalid-argument-type]
+                index = int(error_index)
             except (TypeError, ValueError, OverflowError):
                 index = 0
             detail = f"{status_text} at error_index={index}"

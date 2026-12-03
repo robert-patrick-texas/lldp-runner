@@ -246,7 +246,7 @@ def test_lldp_subtable_coverage_survives_structural_restart(config) -> None:
         calls += 1
         if calls == 1:
             error = LldpSnapshotIncompleteError("mandatory Port ID missing")
-            error.lldp_subtable_coverage = {  # ty: ignore[unresolved-attribute]
+            error.lldp_subtable_coverage = {  # ty: ignore[missing-attribute]
                 "local_port": CollectionCoverage(
                     status="complete", attempts=1, object_count=2, row_count=1
                 ),

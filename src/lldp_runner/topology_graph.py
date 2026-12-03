@@ -1178,7 +1178,7 @@ def build_topology_graph(
         elif fallback_refs:
             entity = entities[key]
             entity["host_refs"] = sorted(
-                dict.fromkeys([*entity.get("host_refs", []), *fallback_refs])
+                dict.fromkeys([*entity.get("host_refs", []), *fallback_refs])  # ty: ignore[invalid-argument-type]
             )
             if fallback_record is not None:
                 entity["classifications"] = sorted(

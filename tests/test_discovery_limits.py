@@ -27,7 +27,7 @@ def _coordinator(config, tmp_path: Path, *, resume: bool = False) -> Coordinator
     scratch.mkdir(parents=True, exist_ok=True)
     coordinator = Coordinator.__new__(Coordinator)
     coordinator.config = config
-    coordinator.paths = SimpleNamespace(run_id="test-run", scratch_dir=scratch)
+    coordinator.paths = SimpleNamespace(run_id="test-run", scratch_dir=scratch)  # ty: ignore[invalid-assignment]
     coordinator.resume = resume
     coordinator.state = StateStore(tmp_path / "state.sqlite")
     coordinator.policy = PolicyEngine(config)
@@ -36,7 +36,7 @@ def _coordinator(config, tmp_path: Path, *, resume: bool = False) -> Coordinator
         config.discovery.max_devices.lower() == "auto"
     )
     coordinator.effective_max_devices = None
-    coordinator.pause_event = Event()
+    coordinator.pause_event = Event()  # ty: ignore[invalid-assignment]
     coordinator.limit_reached = False
     coordinator.limit_reason = None
     coordinator.started_text = "test"
@@ -445,14 +445,14 @@ def test_dispatch_serializes_duplicate_management_target_across_workers(config) 
 
     coordinator = Coordinator.__new__(Coordinator)
     coordinator.config = config
-    coordinator.pause_event = Event()
-    coordinator.workers = [AliveProcess(), AliveProcess()]
-    coordinator.work_queues = [WorkQueue(), WorkQueue()]
+    coordinator.pause_event = Event()  # ty: ignore[invalid-assignment]
+    coordinator.workers = [AliveProcess(), AliveProcess()]  # ty: ignore[invalid-assignment]
+    coordinator.work_queues = [WorkQueue(), WorkQueue()]  # ty: ignore[invalid-assignment]
     coordinator.worker_status = {
         0: {"status": "IDLE", "batch": "-", "size": 0},
         1: {"status": "IDLE", "batch": "-", "size": 0},
     }
-    coordinator.state = FakeState()
+    coordinator.state = FakeState()  # ty: ignore[invalid-assignment]
     coordinator.batch_hosts = {}
     coordinator.batch_target_keys = {}
     coordinator.target_waiting_hosts = {}
@@ -477,9 +477,9 @@ def test_dispatch_serializes_duplicate_management_target_across_workers(config) 
 
     coordinator._dispatch()
 
-    assert len(coordinator.work_queues[0].messages) == 1
-    assert coordinator.work_queues[1].messages == []
+    assert len(coordinator.work_queues[0].messages) == 1  # ty: ignore[missing-attribute]
+    assert coordinator.work_queues[1].messages == []  # ty: ignore[missing-attribute]
     assert coordinator.batch_hosts == {"0-1": [1]}
     assert coordinator.batch_target_keys == {"0-1": frozenset({"198.18.20.10"})}
-    assert coordinator.state.deferred == [2]
+    assert coordinator.state.deferred == [2]  # ty: ignore[missing-attribute]
     assert coordinator.target_waiting_hosts == {2: frozenset({"198.18.20.10"})}

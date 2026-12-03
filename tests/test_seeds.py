@@ -233,7 +233,7 @@ def test_coordinator_seed_add_uses_csv_address_hints_when_dns_has_no_addresses(
     coordinator.classifier = Classifier(config)
     coordinator.state = state
     scheduled: list[int] = []
-    coordinator._schedule_if_queryable = scheduled.append
+    coordinator._schedule_if_queryable = scheduled.append  # ty: ignore[invalid-assignment]
 
     monkeypatch.setattr(
         "lldp_runner.identity.resolve_seed",
@@ -278,7 +278,7 @@ def test_skip_addressed_seed_dns_reuses_confirmed_inventory_without_resolver(
     coordinator.classifier = Classifier(config)
     coordinator.state = state
     scheduled: list[int] = []
-    coordinator._schedule_if_queryable = scheduled.append
+    coordinator._schedule_if_queryable = scheduled.append  # ty: ignore[invalid-assignment]
 
     def fail_resolver(*args, **kwargs):
         del args, kwargs
@@ -316,7 +316,7 @@ def test_unusable_seed_is_recorded_without_aborting_initialization(tmp_path: Pat
     coordinator.config = config
     coordinator.classifier = Classifier(config)
     coordinator.state = state
-    coordinator._schedule_if_queryable = lambda host_id: None
+    coordinator._schedule_if_queryable = lambda host_id: None  # ty: ignore[invalid-assignment]
 
     action = coordinator._add_seed(SeedInput(seed="127.0.0.1"))
 
@@ -343,7 +343,7 @@ def test_skip_addressed_seed_dns_falls_back_for_failed_prior_state(
     coordinator.config = config
     coordinator.classifier = Classifier(config)
     coordinator.state = state
-    coordinator._schedule_if_queryable = lambda host_id: None
+    coordinator._schedule_if_queryable = lambda host_id: None  # ty: ignore[invalid-assignment]
     calls: list[str] = []
 
     def resolver(seed, suffixes):
@@ -381,7 +381,7 @@ def test_skip_addressed_seed_dns_does_not_skip_ip_only_input(
     coordinator.config = config
     coordinator.classifier = Classifier(config)
     coordinator.state = state
-    coordinator._schedule_if_queryable = lambda host_id: None
+    coordinator._schedule_if_queryable = lambda host_id: None  # ty: ignore[invalid-assignment]
     calls: list[str] = []
 
     def resolver(seed, suffixes):
@@ -568,7 +568,7 @@ def test_reused_learned_seed_row_becomes_seed_in_later_run(
     coordinator.config = config
     coordinator.classifier = Classifier(config)
     coordinator.state = state
-    coordinator._schedule_if_queryable = lambda _host_id: None
+    coordinator._schedule_if_queryable = lambda _host_id: None  # ty: ignore[invalid-assignment]
 
     monkeypatch.setattr(
         "lldp_runner.identity.resolve_seed",

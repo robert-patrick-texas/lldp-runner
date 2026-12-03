@@ -402,6 +402,7 @@ def load_gufo() -> GufoApi:
 
     try:
         module = importlib.import_module("gufo.snmp")
+        session_class = importlib.import_module("gufo.snmp.aio").SnmpSession
     except Exception as exc:
         raise RuntimeError(
             "cannot import gufo.snmp; install Gufo SNMP in this Python environment "
@@ -409,7 +410,6 @@ def load_gufo() -> GufoApi:
         ) from exc
 
     required = (
-        "SnmpSession",
         "User",
         "Sha1Key",
         "Md5Key",
@@ -423,7 +423,7 @@ def load_gufo() -> GufoApi:
         )
     return GufoApi(
         module=module,
-        session_class=module.SnmpSession,
+        session_class=session_class,
         user_class=module.User,
         sha1_key_class=module.Sha1Key,
         md5_key_class=module.Md5Key,
@@ -854,7 +854,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(line_buffering=True)  # ty: ignore[unresolved-attribute]
+            stream.reconfigure(line_buffering=True)  # ty: ignore[missing-union-attribute]
         except (AttributeError, OSError):
             pass
     parser = build_parser()

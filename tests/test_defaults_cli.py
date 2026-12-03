@@ -476,17 +476,17 @@ def test_release_dependency_constraints_are_exact_and_documented() -> None:
     runtime_constraints = project["tool"]["uv"]["constraint-dependencies"]
     build_constraints = project["tool"]["uv"]["build-constraint-dependencies"]
     expected = [
-        "cryptography==50.0.1",
-        "gufo-snmp==0.12.0",
-        "pysnmp==7.1.29",
-        "iniconfig==2.3.0",
-        "packaging==25.0",
-        "pluggy==1.6.0",
-        "pygments==2.20.0",
-        "pytest==9.0.2",
-        "ruff==0.16.0",
-        "ty==0.0.63",
-        "uv-build==0.12.5",
+        "cryptography==51.0.0",
+        "gufo-snmp==0.13.0",
+        "pysnmp==7.1.34",
+        "iniconfig==2.3.1",
+        "packaging==26.4",
+        "pluggy==1.7.0",
+        "pygments==2.21.0",
+        "pytest==9.2.0",
+        "ruff==0.17.6",
+        "ty==1.1.0",
+        "uv-build==0.13.12",
     ]
     assert runtime_constraints == expected[:-1]
     assert build_constraints == expected[-1:]

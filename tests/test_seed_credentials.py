@@ -32,7 +32,7 @@ def _coordinator(config, tmp_path: Path, load: SeedCredentialLoad, *, resume: bo
     scratch.mkdir(parents=True, exist_ok=True)
     coordinator = Coordinator.__new__(Coordinator)
     coordinator.config = config
-    coordinator.paths = SimpleNamespace(run_id="seed-cred-test", scratch_dir=scratch)
+    coordinator.paths = SimpleNamespace(run_id="seed-cred-test", scratch_dir=scratch)  # ty: ignore[invalid-assignment]
     coordinator.resume = resume
     coordinator.seed_credential_load = load
     coordinator.seed_credential_bindings = {}
@@ -43,7 +43,7 @@ def _coordinator(config, tmp_path: Path, load: SeedCredentialLoad, *, resume: bo
         config.discovery.max_devices.lower() == "auto"
     )
     coordinator.effective_max_devices = None
-    coordinator.pause_event = Event()
+    coordinator.pause_event = Event()  # ty: ignore[invalid-assignment]
     coordinator.limit_reached = False
     coordinator.limit_reason = None
     coordinator.started_text = "test"

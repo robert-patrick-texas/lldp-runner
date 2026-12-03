@@ -3090,7 +3090,7 @@ class StateStore:
         rows = self.conn.execute("SELECT * FROM neighbors ORDER BY id").fetchall()
         records: list[dict[str, Any]] = []
         for row in rows:
-            details = json.loads(str(row["details_json"] or "{}"))
+            details: dict[str, Any] = json.loads(str(row["details_json"] or "{}"))
             if not isinstance(details, dict):
                 details = {}
             protocols = [value for value in str(row["protocols"] or "").split(",") if value]

@@ -156,7 +156,7 @@ def load_gufo_session_class() -> Any:
     """Import Gufo only after command-line help and local validation are complete."""
 
     try:
-        module = importlib.import_module("gufo.snmp")
+        module = importlib.import_module("gufo.snmp.aio")
         session_class = module.SnmpSession
     except (ImportError, AttributeError) as exc:
         raise RuntimeError(f"Gufo SNMP import failed: {exc}") from exc

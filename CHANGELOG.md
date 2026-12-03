@@ -14,6 +14,23 @@
   saying so in the release notes. Document the GitHub release notes structure:
   summary, New, Changed, Fixed, Additional Notes, Lines of Code, and Versions,
   with unwrapped lines.
+- Require `gufo-snmp>=0.13.0`. That release moved `SnmpSession` from
+  `gufo.snmp` to `gufo.snmp.aio`; the Gufo backend, `scripts/gufo-snmp-diag.py`,
+  `scripts/gufo-ipv6-test.py`, and `tools/gufo_snmp_diag.py` import it from
+  there. Gufo 0.13.0 also brackets a raw IPv6 literal itself, so the adapter's
+  bracket retry stays dormant.
+- Move the exact Linux release set to cryptography 51.0.0, gufo-snmp 0.13.0,
+  pysnmp 7.1.34, pytest 9.2.0, Ruff 0.17.6, Ty 1.1.0, and uv-build 0.13.12,
+  and develop on Python 3.14 (`.python-version`). Package metadata still
+  accepts Python 3.13. Shared installations install a managed Python 3.14
+  before `uv sync`; see [`docs/INSTALL.md`](docs/INSTALL.md).
+- Held back: Python stays at 3.14 instead of 3.15.2, the newest release.
+  gufo-snmp 0.13.0 publishes wheels up to CPython 3.14 only, so on 3.15
+  `uv sync` falls back to its source distribution, which needs a Rust compiler
+  at every site and does not build from the published archive. Everything else
+  passes on 3.15. A gufo-snmp release with a CPython 3.15 wheel lifts the hold;
+  check again when its next version is published. The release notes name this
+  hold under Additional Notes.
 
 ## 0.39.1 - 2026-10-24
 

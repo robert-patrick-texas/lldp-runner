@@ -18,7 +18,7 @@ The installed project dependencies are:
 
 ```text
 cryptography >=50.0
-gufo-snmp >=0.12.0
+gufo-snmp >=0.13.0
 pysnmp >=7.1.29
 ```
 
@@ -225,21 +225,21 @@ sudo env UV_PYTHON_INSTALL_DIR=/opt/shared/python \
     /usr/local/bin/uv python install \
         --install-dir /opt/shared/python \
         --no-bin \
-        3.13.17
+        3.14.10
 ```
 
 uv installs each patch release in its own directory and maintains a
 minor-version link that project environments refer to:
 
 ```text
-/opt/shared/python/cpython-3.13.17-linux-x86_64-gnu/
-/opt/shared/python/cpython-3.13-linux-x86_64-gnu -> cpython-3.13.17-...
+/opt/shared/python/cpython-3.14.10-linux-x86_64-gnu/
+/opt/shared/python/cpython-3.14-linux-x86_64-gnu -> cpython-3.14.10-...
 /opt/lldp-runner/.venv/bin/python
-    -> /opt/shared/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+    -> /opt/shared/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14
 ```
 
-`--no-bin` keeps uv from adding `python3.13` links to root's `~/.local/bin`.
-Installing a later 3.13 patch the same way moves the minor-version link, so the
+`--no-bin` keeps uv from adding `python3.14` links to root's `~/.local/bin`.
+Installing a later 3.14 patch the same way moves the minor-version link, so the
 project environment uses the new interpreter without another `uv sync`.
 
 `UV_PYTHON_INSTALL_DIR` must be visible to every later uv command that needs
@@ -537,7 +537,7 @@ CONFIG_SOURCE="/path/to/approved-config.toml"
 SEED_SOURCE="/path/to/approved-seed.list"
 DEVELOPER="lldp-maintainer"
 OPERATORS=(operator1 operator2)
-PYTHON_VERSION="3.13.17"
+PYTHON_VERSION="3.14.10"
 
 [[ -f "$ARCHIVE" ]] || { echo "Missing archive: $ARCHIVE" >&2; exit 1; }
 [[ -f "$CONFIG_SOURCE" ]] || {
@@ -762,7 +762,7 @@ it immediately. Remove an old patch once nothing else depends on it:
 
 ```bash
 sudo env UV_PYTHON_INSTALL_DIR=/opt/shared/python \
-    /usr/local/bin/uv python uninstall --install-dir /opt/shared/python 3.13.15
+    /usr/local/bin/uv python uninstall --install-dir /opt/shared/python 3.14.9
 ```
 
 Ordinary operators should continue using the `lrun-*` launchers. Because the

@@ -91,17 +91,20 @@ def _load_gufo(monkeypatch: pytest.MonkeyPatch, behavior: _Behavior):
     gufo_pkg = types.ModuleType("gufo")
     gufo_pkg.__path__ = []  # type: ignore[attr-defined]
     snmp_pkg = types.ModuleType("gufo.snmp")
+    snmp_pkg.__path__ = []  # type: ignore[attr-defined]
     for name, value in {
         "Aes128Key": FakeKey,
         "DesKey": FakeKey,
         "Md5Key": FakeKey,
         "Sha1Key": FakeKey,
-        "SnmpSession": FakeSession,
         "User": FakeUser,
     }.items():
         setattr(snmp_pkg, name, value)
+    aio_pkg = types.ModuleType("gufo.snmp.aio")
+    setattr(aio_pkg, "SnmpSession", FakeSession)  # noqa: B010 - ty: dynamic module attribute
     monkeypatch.setitem(sys.modules, "gufo", gufo_pkg)
     monkeypatch.setitem(sys.modules, "gufo.snmp", snmp_pkg)
+    monkeypatch.setitem(sys.modules, "gufo.snmp.aio", aio_pkg)
     sys.modules.pop("lldp_runner.snmp.gufo", None)
     module = importlib.import_module("lldp_runner.snmp.gufo")
     monkeypatch.setattr(module, "_gufo_distribution_version", lambda: "0.12.0")

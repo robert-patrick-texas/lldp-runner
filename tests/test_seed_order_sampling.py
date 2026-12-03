@@ -20,7 +20,7 @@ def _coordinator(config, tmp_path: Path, *, resume: bool = False) -> Coordinator
     scratch.mkdir(parents=True, exist_ok=True)
     coordinator = Coordinator.__new__(Coordinator)
     coordinator.config = config
-    coordinator.paths = SimpleNamespace(run_id="test-run", scratch_dir=scratch)
+    coordinator.paths = SimpleNamespace(run_id="test-run", scratch_dir=scratch)  # ty: ignore[invalid-assignment]
     coordinator.resume = resume
     coordinator.state = StateStore(tmp_path / "state.sqlite")
     coordinator.policy = PolicyEngine(config)
@@ -29,7 +29,7 @@ def _coordinator(config, tmp_path: Path, *, resume: bool = False) -> Coordinator
         config.discovery.max_devices.lower() == "auto"
     )
     coordinator.effective_max_devices = None
-    coordinator.pause_event = Event()
+    coordinator.pause_event = Event()  # ty: ignore[invalid-assignment]
     coordinator.limit_reached = False
     coordinator.limit_reason = None
     coordinator.started_text = "test"

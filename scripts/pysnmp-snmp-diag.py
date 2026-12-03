@@ -1128,7 +1128,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(line_buffering=True)  # ty: ignore[unresolved-attribute]
+            stream.reconfigure(line_buffering=True)  # ty: ignore[missing-union-attribute]
         except (AttributeError, OSError):
             pass
     parser = build_parser()

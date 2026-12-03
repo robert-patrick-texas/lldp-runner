@@ -2123,7 +2123,7 @@ def _member_uptime(host: Mapping[str, Any]) -> dict[str, int]:
         if isinstance(value, bool) or value is None:
             continue
         try:
-            result[_member_key(member, index)] = int(value)  # ty: ignore[invalid-argument-type]
+            result[_member_key(member, index)] = int(value)
         except (TypeError, ValueError):
             continue
     return result

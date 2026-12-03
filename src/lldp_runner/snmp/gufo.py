@@ -5,7 +5,8 @@ That is valid for IPv4 but ambiguous for an unbracketed IPv6 literal. The
 compatibility path below deliberately tries the canonical unbracketed address
 first and retries *construction only* with brackets solely for Gufo's exact
 ``OSError("invalid address")`` signature. Identity, scheduling, state, logs,
-errors, JSON, and CSV retain the original unbracketed address.
+errors, JSON, and CSV retain the original unbracketed address. Gufo SNMP
+0.13.0 brackets a raw IPv6 literal itself, so the retry stays dormant there.
 """
 
 from __future__ import annotations
@@ -18,7 +19,8 @@ import platform
 from types import TracebackType
 from typing import Any, Literal, Self
 
-from gufo.snmp import Aes128Key, DesKey, Md5Key, Sha1Key, SnmpSession, User
+from gufo.snmp import Aes128Key, DesKey, Md5Key, Sha1Key, User
+from gufo.snmp.aio import SnmpSession
 
 from lldp_runner.config import CredentialConfig, SnmpConfig
 from lldp_runner.models import DirectCredential

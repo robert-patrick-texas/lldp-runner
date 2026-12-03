@@ -20,7 +20,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
-from collections.abc import Awaitable, Callable, Iterator
+from collections.abc import Awaitable, Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from types import TracebackType
@@ -660,7 +660,7 @@ class AdaptiveSnmpClient:
         table_name: str,
         collection_phase: str,
         root_oid: str | None = None,
-    ) -> Iterator[None]:
+    ) -> Generator[None]:
         """Attach safe collector/table context to retries inside one operation.
 
         A client is used serially for one device, so a simple scoped context is
@@ -680,7 +680,7 @@ class AdaptiveSnmpClient:
             self._context = previous
 
     @contextmanager
-    def suppress_normal_retries(self) -> Iterator[None]:
+    def suppress_normal_retries(self) -> Generator[None]:
         """Prevent nested transport/structural retries during a stability pass.
 
         A delayed stability retry is already the final bounded full-protocol

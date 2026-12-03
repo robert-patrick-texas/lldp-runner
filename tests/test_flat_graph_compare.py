@@ -125,14 +125,14 @@ def _discover(config, tmp_path: Path, monkeypatch, seeds: list[str], devices) ->
 
     coordinator = Coordinator.__new__(Coordinator)
     coordinator.config = config
-    coordinator.paths = SimpleNamespace(run_id="compare", scratch_dir=tmp_path / "scratch")
+    coordinator.paths = SimpleNamespace(run_id="compare", scratch_dir=tmp_path / "scratch")  # ty: ignore[invalid-assignment]
     coordinator.resume = False
     coordinator.state = StateStore(tmp_path / "state.sqlite")
     coordinator.policy = PolicyEngine(config)
     coordinator.classifier = Classifier(config)
     coordinator.seed_only = False
     coordinator.effective_max_devices = None
-    coordinator.pause_event = Event()
+    coordinator.pause_event = Event()  # ty: ignore[invalid-assignment]
     coordinator.limit_reached = False
     coordinator.limit_reason = None
     coordinator.started_text = "test"
