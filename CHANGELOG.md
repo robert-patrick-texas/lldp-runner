@@ -31,6 +31,11 @@
   passes on 3.15. A gufo-snmp release with a CPython 3.15 wheel lifts the hold;
   check again when its next version is published. The release notes name this
   hold under Additional Notes.
+- `scripts/md-to-html.sh` leaves out Markdown that git ignores when the
+  project directory is a git work tree, so local notes and status files kept
+  beside the source are never published. It stops instead of publishing when
+  the directory holds `.git` but git cannot answer. An exported or installed
+  tree publishes as before.
 
 ## 0.39.1 - 2026-10-24
 

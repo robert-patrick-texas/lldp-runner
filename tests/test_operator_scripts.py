@@ -616,6 +616,80 @@ def test_markdown_publisher_links_repository_from_pyproject(tmp_path: Path) -> N
     assert "must be an http:// or https:// URL" in rejected.value.stderr
 
 
+def _write_private_markdown_project(project: Path) -> None:
+    """Create a tree with public pages and git-ignored local notes."""
+
+    (project / "docs").mkdir(parents=True)
+    (project / "local-notes").mkdir()
+    (project / "README.md").write_text("# Root\n", encoding="utf-8")
+    (project / "docs" / "CLI.md").write_text("# CLI\n", encoding="utf-8")
+    (project / "STATUS.md").write_text("# Private status\n", encoding="utf-8")
+    (project / "CLAUDE.local.md").write_text("# Private host notes\n", encoding="utf-8")
+    (project / "local-notes" / "lab.md").write_text("# Private lab\n", encoding="utf-8")
+    (project / ".gitignore").write_text(
+        "/STATUS.md\n/CLAUDE.local.md\n/local-notes/\n", encoding="utf-8"
+    )
+
+
+def test_markdown_publisher_skips_git_ignored_markdown(tmp_path: Path) -> None:
+    """Local notes that git ignores must never reach the published site."""
+
+    script = PROJECT_ROOT / "scripts" / "md-to-html.sh"
+    project = tmp_path / "sample-project"
+    _write_private_markdown_project(project)
+    subprocess.run(["git", "-C", str(project), "init", "-q"], check=True)
+
+    output = tmp_path / "html"
+    env = os.environ.copy()
+    env["PANDOC_BIN"] = str(_write_fake_pandoc(tmp_path))
+    subprocess.run(
+        [str(script), "--project-dir", str(project), "--output-dir", str(output)],
+        check=True,
+        env=env,
+        text=True,
+        capture_output=True,
+    )
+
+    generated = {path.name for path in output.iterdir() if path.is_file()}
+    assert generated == {
+        ".markdown-html-manifest",
+        "README.html",
+        "docs-CLI.html",
+        "index.html",
+    }
+    index = (output / "index.html").read_text(encoding="utf-8")
+    manifest = (output / ".markdown-html-manifest").read_text(encoding="utf-8")
+    for private in ("STATUS", "CLAUDE.local", "local-notes"):
+        assert private not in index
+        assert private not in manifest
+
+
+def test_markdown_publisher_refuses_work_tree_git_cannot_read(tmp_path: Path) -> None:
+    """A tree with .git that git cannot answer for must not be published."""
+
+    script = PROJECT_ROOT / "scripts" / "md-to-html.sh"
+    project = tmp_path / "sample-project"
+    _write_private_markdown_project(project)
+    (project / ".git").mkdir()
+
+    output = tmp_path / "html"
+    env = os.environ.copy()
+    env["PANDOC_BIN"] = str(_write_fake_pandoc(tmp_path))
+    # Keep git from finding a repository above the temporary directory.
+    env["GIT_CEILING_DIRECTORIES"] = str(tmp_path)
+    result = subprocess.run(
+        [str(script), "--project-dir", str(project), "--output-dir", str(output)],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode != 0
+    assert "cannot ask git which Markdown files it ignores" in result.stderr
+    assert not output.exists()
+
+
 def _write_review_run(root: Path, run_id: str, completed: str) -> None:
     """Create minimal finalized output and runtime trees for bundle tests."""
 

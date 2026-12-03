@@ -1273,6 +1273,8 @@ shared uv and operator-versus-maintainer launcher environment.
   hyphenated prefixes, such as `docs/CLI.md` -> `docs-CLI.html`. The generated
   `index.html` links the `Repository` URL from `[project.urls]` in
   `pyproject.toml`; `--repo-url URL` overrides it and `--repo-url ''` omits it.
+  In a git work tree it leaves out Markdown that git ignores, so local notes
+  kept beside the source are not published.
 
 The fixed arguments near the top of each launcher are operator configuration,
 not package defaults. Review them before deployment when the seed file or

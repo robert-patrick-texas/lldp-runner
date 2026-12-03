@@ -5,8 +5,9 @@
 # Markdown files are discovered recursively beneath the project directory and
 # published into one flat web directory.  Local Markdown links are rewritten
 # to the generated flat HTML names so documentation navigation keeps working.
+# In a git work tree, Markdown that git ignores is left out.
 #
-# Last updated October 13, 2026.
+# Last updated December 3, 2026.
 #
 # Prerequisite (Ubuntu/Debian):
 #
@@ -187,6 +188,30 @@ mapfile -d '' markdown_files < <(
         \( -type f -name '*.md' -print0 \) |
         sort -z
 )
+
+# In a git work tree, leave out Markdown that git ignores, so local notes and
+# status files kept beside the source are never published.  An exported or
+# installed tree is not a work tree and publishes every file found above.
+if ((${#markdown_files[@]} > 0)); then
+    if command -v git >/dev/null 2>&1 &&
+        git -C "$PROJECT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        declare -A git_ignored=()
+        while IFS= read -r -d '' ignored_file; do
+            git_ignored["$ignored_file"]=1
+        done < <(
+            printf '%s\0' "${markdown_files[@]}" |
+                git -C "$PROJECT_DIR" check-ignore -z --stdin 2>/dev/null || true
+        )
+        tracked_files=()
+        for md_file in "${markdown_files[@]}"; do
+            [[ -n "${git_ignored[$md_file]+x}" ]] || tracked_files+=("$md_file")
+        done
+        markdown_files=("${tracked_files[@]}")
+    elif [[ -e "${PROJECT_DIR}/.git" ]]; then
+        # Publishing everything here could expose an ignored private file.
+        die "cannot ask git which Markdown files it ignores in: $PROJECT_DIR"
+    fi
+fi
 
 ((${#markdown_files[@]} > 0)) || \
     die "no Markdown files were found beneath: $PROJECT_DIR"
