@@ -424,7 +424,16 @@ per-user data.
 
 For a centrally managed installation, keep `/opt/lldp-runner` and its `.venv`
 writable only by the maintainer. The operator group needs read/execute access
-to code and Python; other users need none:
+to code and Python; other users need none.
+
+First check where the data is, because the commands must not touch it:
+
+```bash
+/opt/lldp-runner/scripts/lrun-paths | grep '^Persistent root:'
+```
+
+When the root is `/opt/lldp-runner/var`, the default, or a folder outside the
+installation, use:
 
 ```bash
 sudo find /opt/lldp-runner -path /opt/lldp-runner/var -prune -o \
@@ -434,9 +443,31 @@ sudo find /opt/lldp-runner -path /opt/lldp-runner/var -prune -o \
 ```
 
 These commands skip `var/`, whose ownership and group write access belong to
-`shared-setup.sh`. The maintainer account is trusted with the code that every
-operator and the service account run; operators are not, which is why only
-`var/` and the scratch root are writable by the group.
+`shared-setup.sh`.
+
+When the root is `/opt/lldp-runner` itself, `runs/`, `outputs/`, and `tmp/` are
+directly in the installation. The commands above would stop operators from
+writing there. Use these instead. They skip those folders and leave the
+installation folder itself as it is:
+
+```bash
+sudo find /opt/lldp-runner -mindepth 1 \
+    \( -path /opt/lldp-runner/var -o -path /opt/lldp-runner/runs \
+    -o -path /opt/lldp-runner/outputs -o -path /opt/lldp-runner/tmp \) \
+    -prune -o -exec chown -h lldp-maintainer:netops {} +
+sudo find /opt/lldp-runner -mindepth 1 \
+    \( -path /opt/lldp-runner/var -o -path /opt/lldp-runner/runs \
+    -o -path /opt/lldp-runner/outputs -o -path /opt/lldp-runner/tmp \) \
+    -prune -o ! -type l -exec chmod u+rwX,g+rX,g-w,o-rwx {} +
+```
+
+That layout needs an installation folder that the group can write to, so an
+operator could replace the program in it.
+[Moving data into var/](#moving-data-into-var) removes that need.
+
+The maintainer account is trusted with the code that every operator and the
+service account run; operators are not, which is why only the data and the
+scratch root should be writable by the group.
 
 Credential-bearing files deserve stricter treatment than runtime output. A
 seed-credential file can be `root:netops` mode `0640` only when every member of
@@ -751,10 +782,34 @@ uv run pytest
 
 Keep `umask 0022` for the maintainer: `.venv` must not become group-writable.
 
-To install a new release, extract it over `/opt/lldp-runner` and repeat the
+Before a new release, make a backup. It leaves out the data, which an upgrade
+does not change. Only root can read it, because it can hold credentials:
+
+```bash
+sudo sh -c 'umask 077; tar -czf /root/lldp-runner-backup.tar.gz \
+    --exclude=./var --exclude=./runs --exclude=./outputs \
+    --exclude=./tmp --exclude=./.venv -C /opt/lldp-runner .'
+```
+
+Then look for edited files. A new release replaces every file it ships, and that
+includes a launcher with local settings. Compare the installation with the
+archive of the release that is installed now:
+
+```bash
+mkdir ~/lldp-runner-OLD
+tar -xzf lldp-runner-OLD.tar.gz -C ~/lldp-runner-OLD --strip-components=1
+diff -rq ~/lldp-runner-OLD /opt/lldp-runner | grep '^Files' || \
+    echo "no local edits"
+```
+
+Make the edits again in each listed file after the upgrade. `config.toml`,
+`conf.d/`, seed files, and `scripts/.private` are not in the archive, so they
+stay.
+
+To install the release, extract it over `/opt/lldp-runner` and repeat the
 ownership commands from
 [Project and credential-file ownership](#project-and-credential-file-ownership),
-which leave `var/` alone, before synchronizing:
+which leave the data alone, before synchronizing:
 
 ```bash
 sudo tar -xzf lldp-runner-NEW.tar.gz -C /opt/lldp-runner --strip-components=1
@@ -766,6 +821,10 @@ steps before synchronizing. Without them, `uv sync` stops with an error.
 1. Update uv by repeating the install command in step 5. Python 3.15.3 needs uv
    0.13.15 or newer; an older uv reports `No download found`.
 2. Install the new Python version as root, as in step 7.
+
+To return to the old release, extract the backup over `/opt/lldp-runner` with
+`sudo tar -xzf`, then synchronize with `uv sync --all-groups --locked`. Keep the
+old Python version until the new release has proved itself.
 
 Python patch releases are installed by root as in step 7 with the new version.
 The minor-version link moves to the new patch, and the project environment uses

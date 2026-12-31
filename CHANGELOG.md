@@ -8,6 +8,13 @@
   build stops at a broken link. A GitHub workflow publishes every push to
   `main`. Page addresses follow the folders: `docs-SNMP.html` is now
   `docs/SNMP.html`. `scripts/md-to-html.sh` is unchanged.
+- [`docs/INSTALL.md`](docs/INSTALL.md) gives separate ownership commands for an
+  installation that keeps its data directly in `/opt/lldp-runner`. The earlier
+  commands took the operator group's write access from `runs/` and `outputs/`
+  there.
+- [`docs/INSTALL.md`](docs/INSTALL.md) adds two steps before an upgrade: make a
+  backup, and look for edited launchers, which a new release replaces. It also
+  says how to return to the old release.
 - [`docs/INSTALL.md`](docs/INSTALL.md) says to update uv before a release that
   selects a new Python version. Python 3.15.3 needs uv 0.13.15 or newer.
 
