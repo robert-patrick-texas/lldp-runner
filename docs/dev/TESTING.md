@@ -149,6 +149,20 @@ both `member_presence` and `protocol_evidence`, with exact member-scoped events.
 Discovery scheduling, Gufo behavior, collector output, and retry budgets remain
 unchanged from 0.32.7.
 
+## 0.40.1 focused release tests
+
+0.40.1 changes documentation and the website build, not the application. The
+upgrade steps of [`docs/INSTALL.md`](../INSTALL.md) ran as printed in Ubuntu
+26.04 containers, for data in `var/` and for data directly in the installation
+folder, with a stand-in for systemd. The checks: operators can still write the
+data and cannot edit the code, an edited launcher is found, the backup holds the
+settings and no data, restoring it brings back the old release, and data moved
+into `var/` is still found.
+
+`tools/md2html/` is an unchanged copy, and its tests are in vakr. Its `--check`
+option tests every link and heading anchor of the documentation, here and in
+the workflow that publishes the website.
+
 ## 0.40.0 focused release tests
 
 `test_entity.py` runs the collector against a stack row and its member rows in

@@ -13,6 +13,9 @@ from pathlib import Path
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+# An installed server may have no git, and "uv run pytest" is run there too.
+needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
 SCRIPT_NAMES = (
     "lrun-checkconfig",
     "lrun-clean",
@@ -632,6 +635,7 @@ def _write_private_markdown_project(project: Path) -> None:
     )
 
 
+@needs_git
 def test_markdown_publisher_skips_git_ignored_markdown(tmp_path: Path) -> None:
     """Local notes that git ignores must never reach the published site."""
 
@@ -665,6 +669,7 @@ def test_markdown_publisher_skips_git_ignored_markdown(tmp_path: Path) -> None:
         assert private not in manifest
 
 
+@needs_git
 def test_markdown_publisher_stops_when_check_ignore_fails(tmp_path: Path) -> None:
     """A failed ignore query must not publish the files it could not judge."""
 
@@ -701,6 +706,7 @@ def test_markdown_publisher_stops_when_check_ignore_fails(tmp_path: Path) -> Non
     assert not output.exists()
 
 
+@needs_git
 def test_markdown_publisher_publishes_when_git_ignores_nothing(tmp_path: Path) -> None:
     """git check-ignore exits 1 when no file is ignored; that is not a failure."""
 
@@ -724,6 +730,7 @@ def test_markdown_publisher_publishes_when_git_ignores_nothing(tmp_path: Path) -
     assert (output / "README.html").is_file()
 
 
+@needs_git
 def test_repository_ignores_agent_worktrees(tmp_path: Path) -> None:
     """Agent worktrees under .claude/ hold Markdown that must stay unpublished."""
 

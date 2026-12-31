@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.40.1 - 2026-12-31
 
 - Build the documentation website with `tools/md2html/`, the generator that
   vakr, segl, sunstone, flo, and netwatch use. Pages have an index of every page
@@ -8,13 +8,19 @@
   build stops at a broken link. A GitHub workflow publishes every push to
   `main`. Page addresses follow the folders: `docs-SNMP.html` is now
   `docs/SNMP.html`. `scripts/md-to-html.sh` is unchanged.
+- [`docs/INSTALL.md`](docs/INSTALL.md) has numbered upgrade steps for a shared
+  installation. New are a pause of the schedule, a backup, a search for edited
+  launchers, which a new release replaces, the removal of files that carry an
+  older version, and the way back to the old release.
 - [`docs/INSTALL.md`](docs/INSTALL.md) gives separate ownership commands for an
   installation that keeps its data directly in `/opt/lldp-runner`. The earlier
   commands took the operator group's write access from `runs/` and `outputs/`
-  there.
-- [`docs/INSTALL.md`](docs/INSTALL.md) adds two steps before an upgrade: make a
-  backup, and look for edited launchers, which a new release replaces. It also
-  says how to return to the old release.
+  there. It also warns that these commands let the operator group read a
+  credential file kept in the installation, and says to set `persistent_root`
+  back to `auto` when the data moves into `var/`.
+- The test suite passes on an installed server too, as the upgrade steps run it.
+  Four tests read the configuration or the data in `/opt/lldp-runner`, and six
+  failed where git is not installed; those six are now skipped there.
 - [`docs/INSTALL.md`](docs/INSTALL.md) says to update uv before a release that
   selects a new Python version. Python 3.15.3 needs uv 0.13.15 or newer.
 

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from lldp_runner import layout
 from lldp_runner.config import AppConfig, load_config
 
 
@@ -12,10 +13,18 @@ def _no_host_installations(monkeypatch: pytest.MonkeyPatch) -> None:
     """Ignore /opt/lldp-runner, /var/lib/lldp-runner, or /etc/lldp-runner on this host.
 
     Without a configuration file, the install layout depends on which of those
-    exist. Tests that exercise that detection re-enable it explicitly.
+    exist, and the first configuration file found there is loaded. Run data kept
+    directly in /opt/lldp-runner also changes the layout of that path. Tests that
+    exercise that detection re-enable it explicitly.
     """
 
     monkeypatch.setattr("lldp_runner.layout._installation_present", lambda path: False)
+    monkeypatch.setattr("lldp_runner.config.CONFIG_SEARCH_PATHS", ())
+    find_history = layout._real_directories
+    monkeypatch.setattr(
+        "lldp_runner.layout._real_directories",
+        lambda base, names: () if base == Path("/opt/lldp-runner") else find_history(base, names),
+    )
 
 
 @pytest.fixture

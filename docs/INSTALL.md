@@ -171,7 +171,7 @@ below the home directory is fine here because no other account uses it.
 
 ```bash
 mkdir -p ~/lldp-runner
-tar -xzf lldp-runner-0.40.0.tar.gz -C ~/lldp-runner --strip-components=1
+tar -xzf lldp-runner-0.40.1.tar.gz -C ~/lldp-runner --strip-components=1
 cd ~/lldp-runner
 uv sync --no-dev
 uv run lldp-runner generate-config
@@ -383,7 +383,7 @@ move the shared launchers onto a personal configuration.
 The published dependency declarations retain supported minimum versions. For
 maintainer-managed release environments, `[tool.uv]` applies exact runtime,
 test, static-analysis, and build constraints. The same selections are listed in
-`constraints/release-0.40.0.txt` for review. Run `uv lock`, then
+`constraints/release-0.40.1.txt` for review. Run `uv lock`, then
 `uv sync --all-groups --locked`, after extracting a release. This creates one
 site lockfile from the release constraints and prevents later synchronization
 from silently selecting a different tested toolchain. A deliberate dependency
@@ -464,6 +464,13 @@ sudo find /opt/lldp-runner -mindepth 1 \
 That layout needs an installation folder that the group can write to, so an
 operator could replace the program in it.
 [Moving data into var/](#moving-data-into-var) removes that need.
+
+If the data is in another folder inside the installation, or `runs_dirname` or
+`output_dirname` names other folders, skip those paths too.
+
+Both pairs of commands let the operator group read every other file in the
+installation. Keep a credential file that needs a narrower group outside it,
+such as in `/etc/lldp-runner/`, or set its group and mode again afterwards.
 
 The maintainer account is trusted with the code that every operator and the
 service account run; operators are not, which is why only the data and the
@@ -567,7 +574,7 @@ files too.
 # ---------------------------------------------------------------------------
 # 0. Review these site-specific inputs before doing anything destructive.
 # ---------------------------------------------------------------------------
-ARCHIVE="$PWD/lldp-runner-0.40.0.tar.gz"
+ARCHIVE="$PWD/lldp-runner-0.40.1.tar.gz"
 CONFIG_SOURCE="/path/to/approved-config.toml"
 SEED_SOURCE="/path/to/approved-seed.list"
 DEVELOPER="lldp-maintainer"
@@ -767,8 +774,8 @@ service account can write both configured runtime roots.
 
 ## Maintaining the shared installation
 
-The designated maintainer should update the source, lock/environment, and Python
-packages. A typical post-upgrade synchronization is:
+After a change to the source, the lock, or the packages, the designated
+maintainer synchronizes the environment:
 
 ```bash
 export UV_PYTHON_INSTALL_DIR=/opt/shared/python
@@ -782,53 +789,98 @@ uv run pytest
 
 Keep `umask 0022` for the maintainer: `.venv` must not become group-writable.
 
-Before a new release, make a backup. It leaves out the data, which an upgrade
-does not change. Only root can read it, because it can hold credentials:
+### Upgrading to a new release
+
+In these commands, replace `OLD` with the version that is installed now and
+`NEW` with the new one. Have the archives of both releases in the current
+folder.
+
+1. Note where the data is, because step 5 needs it. Then stop the schedule, if
+   the site has one, and wait for a run to finish. Ask operators not to start
+   one:
+
+   ```bash
+   /opt/lldp-runner/scripts/lrun-paths | grep '^Persistent root:'
+
+   sudo systemctl stop lldp-runner-run.timer lldp-runner-maintenance.timer
+   while systemctl is-active \
+           lldp-runner-run.service lldp-runner-maintenance.service |
+           grep -qE '^(active|activating|deactivating)$'; do
+       sleep 10
+   done
+   ```
+
+2. Make a backup. It leaves out the data, which an upgrade does not change. Only
+   root can read it, because it can hold credentials:
+
+   ```bash
+   sudo sh -c 'umask 077; tar -czf /root/lldp-runner-backup-OLD.tar.gz \
+       --exclude=./var --exclude=./runs --exclude=./outputs \
+       --exclude=./tmp --exclude=./.venv -C /opt/lldp-runner .'
+   ```
+
+3. Look for edited files. A new release replaces every file it ships, and that
+   includes a launcher with local settings:
+
+   ```bash
+   mkdir ~/lldp-runner-OLD
+   tar -xzf lldp-runner-OLD.tar.gz -C ~/lldp-runner-OLD --strip-components=1
+   sudo env LC_ALL=C diff -rq ~/lldp-runner-OLD /opt/lldp-runner | \
+       grep -v '^Only in'
+   ```
+
+   No output means no edits. An error means that the check did not run. Make the
+   edits again in each listed file after the upgrade. `config.toml`, `conf.d/`,
+   seed files, and `scripts/.private` are not in the archive, so they stay.
+
+4. Update uv and install a new Python version, when the release selects one.
+   0.40.0 moves to Python 3.15. Update uv by repeating the install command in
+   step 5 of the
+   [walkthrough](#ubuntu-24042604-lts-shared-installation-walkthrough). Python
+   3.15.3 needs uv 0.13.15 or newer; an older uv reports `No download found`.
+   Install Python as root, as in step 7 there. Without it, `uv sync` stops with
+   an error.
+
+5. Install the release. The first command removes the files that carry an older
+   version in their names; `uv run pytest` fails while an old constraints file
+   is there:
+
+   ```bash
+   sudo sh -c 'rm -f /opt/lldp-runner/RELEASE-STATUS-*.md \
+       /opt/lldp-runner/constraints/release-*.txt'
+   sudo tar -xzf lldp-runner-NEW.tar.gz -C /opt/lldp-runner \
+       --strip-components=1
+   ```
+
+   Then repeat the
+   [ownership commands](#project-and-credential-file-ownership) for the location
+   from step 1.
+
+6. Synchronize the environment as the maintainer, with the commands at the start
+   of this section.
+
+7. Check the result, and start the schedule again:
+
+   ```bash
+   /opt/lldp-runner/scripts/lrun-version
+   /opt/lldp-runner/scripts/lrun-checkconfig
+   sudo systemctl start lldp-runner-run.timer lldp-runner-maintenance.timer
+   ```
+
+To return to the old release, stop the schedule as in step 1, extract the
+backup, synchronize as in step 6, and start the schedule again:
 
 ```bash
-sudo sh -c 'umask 077; tar -czf /root/lldp-runner-backup.tar.gz \
-    --exclude=./var --exclude=./runs --exclude=./outputs \
-    --exclude=./tmp --exclude=./.venv -C /opt/lldp-runner .'
+sudo tar -xzf /root/lldp-runner-backup-OLD.tar.gz -C /opt/lldp-runner
 ```
 
-Then look for edited files. A new release replaces every file it ships, and that
-includes a launcher with local settings. Compare the installation with the
-archive of the release that is installed now:
+The tests of 0.40.0 and earlier can report failures on an installed server.
+Ignore them after a return.
 
-```bash
-mkdir ~/lldp-runner-OLD
-tar -xzf lldp-runner-OLD.tar.gz -C ~/lldp-runner-OLD --strip-components=1
-diff -rq ~/lldp-runner-OLD /opt/lldp-runner | grep '^Files' || \
-    echo "no local edits"
-```
-
-Make the edits again in each listed file after the upgrade. `config.toml`,
-`conf.d/`, seed files, and `scripts/.private` are not in the archive, so they
-stay.
-
-To install the release, extract it over `/opt/lldp-runner` and repeat the
-ownership commands from
-[Project and credential-file ownership](#project-and-credential-file-ownership),
-which leave the data alone, before synchronizing:
-
-```bash
-sudo tar -xzf lldp-runner-NEW.tar.gz -C /opt/lldp-runner --strip-components=1
-```
-
-A release can select a new Python version: 0.40.0 moves to 3.15. Take these two
-steps before synchronizing. Without them, `uv sync` stops with an error.
-
-1. Update uv by repeating the install command in step 5. Python 3.15.3 needs uv
-   0.13.15 or newer; an older uv reports `No download found`.
-2. Install the new Python version as root, as in step 7.
-
-To return to the old release, extract the backup over `/opt/lldp-runner` with
-`sudo tar -xzf`, then synchronize with `uv sync --all-groups --locked`. Keep the
-old Python version until the new release has proved itself.
-
-Python patch releases are installed by root as in step 7 with the new version.
-The minor-version link moves to the new patch, and the project environment uses
-it immediately. Remove an old patch once nothing else depends on it:
+Python patch releases are installed by root as in step 7 of the walkthrough,
+with the new version. The minor-version link moves to the new patch, and the
+project environment uses it immediately. Remove an old version once nothing else
+depends on it and you no longer need to return to a release that uses it:
 
 ```bash
 sudo env UV_PYTHON_INSTALL_DIR=/opt/shared/python \
@@ -847,13 +899,16 @@ After changing generated service/timer settings, use `svc-remove.sh` and then
 Older shared installations kept `runs/` and `outputs/` directly in
 `/opt/lldp-runner`, which required a group-writable installation directory.
 LLDP-Runner keeps using that location, with a warning, until
-`/opt/lldp-runner/var` exists. To convert:
+`/opt/lldp-runner/var` exists. To convert, first look at `persistent_root` in
+`config.toml`. If it names `/opt/lldp-runner`, change it to `"auto"`, or
+LLDP-Runner keeps using the old location after the move. Then run:
 
 ```bash
 # Stop the schedule and wait for a discovery or maintenance run to finish.
 sudo systemctl stop lldp-runner-run.timer lldp-runner-maintenance.timer
-while systemctl is-active --quiet \
-        lldp-runner-run.service lldp-runner-maintenance.service; do
+while systemctl is-active \
+        lldp-runner-run.service lldp-runner-maintenance.service |
+        grep -qE '^(active|activating|deactivating)$'; do
     sleep 10
 done
 
@@ -862,6 +917,8 @@ sudo chmod g-w,o-w /opt/lldp-runner
 
 # Move runs/, outputs/, and tmp/ into var/ and repair their permissions.
 sudo /opt/lldp-runner/scripts/shared-setup.sh --group netops --migrate
+
+# This must now show /opt/lldp-runner/var.
 sudo -u lldp-runner /opt/lldp-runner/scripts/lrun-paths
 
 sudo systemctl start lldp-runner-run.timer lldp-runner-maintenance.timer
@@ -875,9 +932,9 @@ ownership commands from
 [Project and credential-file ownership](#project-and-credential-file-ownership)
 to the rest of the installation.
 
-Sites that set explicit paths, such as `/var/lib/lldp-runner`, are not
-affected; either keep the explicit `[paths]` or move the data and return to
-`auto`.
+Sites that set explicit paths outside the installation, such as
+`/var/lib/lldp-runner`, are not affected; either keep the explicit `[paths]` or
+move the data and return to `auto`.
 
 If the old scheduling was installed by an earlier `svc-setup.sh`, also run
 `svc-remove.sh` and then `svc-setup.sh`. The earlier helper owned

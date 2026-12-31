@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -46,6 +47,8 @@ def _git(repo: Path, *args: str) -> None:
 def tagged_repo(tmp_path: Path) -> Path:
     """A repository whose tag differs from the working tree."""
 
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed")
     repo = tmp_path / "repo"
     (repo / "configs").mkdir(parents=True)
     (repo / "scripts").mkdir()
