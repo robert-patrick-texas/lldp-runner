@@ -22,6 +22,9 @@ update.
 - `lrun-checkconfig`, `lrun-paths`, `lrun-explain`, `lrun-dryrun`:
   configuration review.
 - `lrun-clean`, `lrun-purge`: retention actions.
+- `lrun-compare`, `lrun-device`: reports on two saved runs, for troubleshooting.
+  Both are small commands on top of `scripts/lrun_report.py`, which uses only
+  the Python standard library.
 - `lrun-bundle-diff`: selects two runs, creates a JSON diff, makes coherent
   SQLite backups, excludes WAL/SHM sidecars, and builds one review tar archive.
 - `bootstrap.sh`, `shared-setup.sh`, `svc-setup.sh`, `svc-remove.sh`: deployment

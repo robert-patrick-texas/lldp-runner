@@ -1205,12 +1205,13 @@ See [`docs/CLI.md`](docs/CLI.md) for the complete command-line reference.
 
 ## Operator launcher scripts
 
-The `scripts/lrun-*` files are Bash convenience launchers. Each launcher
-resolves the project from its own location, so the same scripts serve a shared
-`/opt/lldp-runner`, a home-directory, or a packaged installation. It optionally
-sources `scripts/.private`, selects the installation's configuration, forwards
-additional command-line arguments, and can use `flock` when
-`SINGLE_INSTANCE=true`.
+The `scripts/lrun-*` files are Bash convenience launchers, except the two
+reports `lrun-compare` and `lrun-device`, which run on the operating system's
+Python 3.12 or newer. Each launcher resolves the project from its own location,
+so the same scripts serve a shared `/opt/lldp-runner`, a home-directory, or a
+packaged installation. It optionally sources `scripts/.private`, selects the
+installation's configuration, forwards additional command-line arguments, and
+can use `flock` when `SINGLE_INSTANCE=true`.
 
 The configuration is `LLDP_RUNNER_CONFIG` from `scripts/.private`, otherwise
 `<project>/config.toml`, otherwise `/etc/lldp-runner/config.toml`, otherwise an
@@ -1229,6 +1230,11 @@ shared uv and operator-versus-maintainer launcher environment.
 - `scripts/lrun-clean` runs `lldp-runner clean` against the deployed primary
   configuration. It permits concurrent invocation (`SINGLE_INSTANCE=false`) and
   forwards options such as `--scratch`, `--all`, or `--dry-run`.
+- `scripts/lrun-compare` compares the key results of the two newest runs: run
+  time, missing data, timeouts, and the networks and models behind them. See
+  [`docs/RUN.md`](docs/RUN.md#15-comparing-runs-while-you-adjust-settings).
+- `scripts/lrun-device` shows one device in the two newest runs and as it
+  answers now, with the neighbors that differ.
 - `scripts/lrun-diff` wraps the read-only `lldp-runner diff` command with the
   deployed primary configuration. It preserves the invoking working directory
   so relative `--file` paths continue to resolve from the operator's context.

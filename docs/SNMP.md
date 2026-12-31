@@ -299,6 +299,23 @@ as many. The Gufo backend also holds each request to `per_device_rps`, so there
 a long walk can take up to five times as long. `discovery.json` shows the value
 each device started with as `initial_max_repetitions`.
 
+**Name only the networks that need a small MTU.** A slow device takes several
+times longer with small requests. In one production network, a rule that also
+covered a few hundred slow devices with no size problem took a discovery from 4
+minutes to 21. Two signs of a network that needs a rule:
+
+- Many of its devices, not one or two, time out on larger requests.
+- The timeouts stop when the rule is in place.
+
+After each change, run a discovery and compare it with the one before:
+
+```bash
+/opt/lldp-runner/scripts/lrun-compare
+```
+
+[RUN.md](RUN.md#15-comparing-runs-while-you-adjust-settings) explains the
+report.
+
 LLDP-Runner does not rely on the SNMPv3 `msgMaxSize` field for this. SNMPv2c has
 no such field, and some agents answer with an error instead of a shorter reply.
 

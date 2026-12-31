@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Show one device in two discovery runs and as it answers now. See --help."""
+
+import sys
+
+sys.dont_write_bytecode = True  # Operators cannot write to the installation.
+
+from lrun_report import device_main
+
+raise SystemExit(device_main())

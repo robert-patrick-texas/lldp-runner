@@ -72,6 +72,7 @@ and tests before changing behavior.
 
 Scripts under `scripts/` are operator conveniences. Most invoke the installed
 Python entry point. `lrun-bundle-diff` is a standalone review-bundle helper;
+`lrun-compare` and `lrun-device` read saved runs through `lrun_report.py`;
 `gufo-snmp-diag.py`, `gufo-ipv6-test.py`, and `pysnmp-snmp-diag.py` probe their
 libraries directly without entering LLDP-Runner's collection path. Service and
 bootstrap scripts manage deployment and systemd integration. See

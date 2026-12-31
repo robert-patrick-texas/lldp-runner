@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Compare the key results of two discovery runs. See --help."""
+
+import sys
+
+sys.dont_write_bytecode = True  # Operators cannot write to the installation.
+
+from lrun_report import compare_main
+
+raise SystemExit(compare_main())

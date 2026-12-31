@@ -624,3 +624,68 @@ count so a merge cannot create more attempts.
 Activity logging states the host, evidence source, newly admitted addresses,
 and allowance use. Older route errors remain in output and become recovery
 evidence when a later basic route succeeds.
+
+## 15. Comparing runs while you adjust settings
+
+Two reports show whether a change helped, such as a new path MTU, timeout, or
+credential. Both read the saved results of finished runs and change nothing.
+
+`lrun-compare` compares the key results of the two newest runs:
+
+```bash
+./scripts/lrun-compare
+./scripts/lrun-compare RUNID
+./scripts/lrun-compare RUNID_1 RUNID_2 --top 30
+```
+
+With one run ID, it compares that run with the newest one. The older run is
+always on the left. The runs are chosen by completion time, as in `lrun-diff`.
+Read the report like this:
+
+- **Run time:** a much longer time after a change means that the change costs
+  too much. A run marked `resumed` was interrupted: its time includes the pause.
+- **Devices that did not answer:** a device that answered before and is silent
+  now is listed under the totals.
+- **Devices missing table data:** at least one table of the device returned no
+  data. Look at each with `lrun-device`. A table that the device does not
+  support is not counted.
+- **Timeouts, first small request:** the device did not answer its first request
+  in time. The size of requests is not the cause.
+- **Timeouts, larger requests:** many in one network suggest a small path MTU.
+- **Sessions starting at 4 values:** how many sessions a path MTU of 1384 to
+  1499 limits. A smaller MTU shows as 1 to 3 values.
+
+Timeouts and sessions include the devices that never answered. The lists under
+the totals name the networks with timeouts, the devices with missing data, the
+devices that lost neighbors, the devices found in only one run, and the models
+that take the most time. A list shows 10 rows; `--top` changes that. `--prefix`
+sets the size of the IPv4 networks in the report, not a setting of LLDP-Runner.
+When many devices of a network time out on larger requests, see [Paths with a
+small MTU](SNMP.md#paths-with-a-small-mtu).
+
+`lrun-device` shows one device in both runs, and queries it once to show how it
+answers now:
+
+```bash
+./scripts/lrun-device core1
+./scripts/lrun-device 192.0.2.10 RUNID
+./scripts/lrun-device core1 --saved-only
+```
+
+Name the device by its name, the start of its name, or its full address. When
+that fits more than one device in the two runs, the report lists them instead.
+The report shows the state of the device, its platform, each table, its timeouts
+with the result of the retry, and the neighbors that differ between the columns.
+`succeeded` after a timeout means that the retry got the data.
+
+The query uses `lrun-get` with the configured credentials. `--saved-only` leaves
+it out, and Ctrl-C stops it and still prints the saved results. A device that
+the newer run found but did not query, such as one now outside the boundaries,
+is not queried here either. When the device does not answer, the report says
+why, and compares the neighbors of the two runs only.
+
+Both reports read the configured outputs directory. `--outputs` or the variable
+`LLDP_RUNNER_OUTPUTS_DIR` names another one.
+
+For every changed attribute and neighbor, use `lrun-diff`. See
+[DIFF.md](DIFF.md).

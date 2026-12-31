@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Add `scripts/lrun-compare`, which compares the key results of the two newest
+  runs: run time, missing data, timeouts, request sizes, and the networks,
+  devices, and models behind them. Use it after a change to the settings.
+- Add `scripts/lrun-device`, which shows one device in the two newest runs and
+  as it answers now, with the neighbors that differ. See
+  [`docs/RUN.md`](docs/RUN.md).
+- [`docs/SNMP.md`](docs/SNMP.md) warns that a path MTU below 1500 makes slow
+  devices take several times longer, so only the networks that need it belong in
+  a rule.
+
 ## 0.40.1 - 2026-12-31
 
 - Build the documentation website with `tools/md2html/`, the generator that

@@ -39,6 +39,24 @@ DISALLOWED_SCRIPT_NAMES = (
 )
 
 
+REPORT_SCRIPT_NAMES = ("lrun-compare", "lrun-device")
+
+
+def test_report_commands_are_shipped_and_executable() -> None:
+    """The run reports are Python commands beside the Bash launchers."""
+
+    scripts_dir = PROJECT_ROOT / "scripts"
+    for name in REPORT_SCRIPT_NAMES:
+        path = scripts_dir / name
+        assert os.access(path, os.X_OK), name
+        assert path.read_text(encoding="utf-8").startswith("#!/usr/bin/env python3\n")
+    text = "".join(
+        (scripts_dir / name).read_text(encoding="utf-8")
+        for name in (*REPORT_SCRIPT_NAMES, "lrun_report.py")
+    )
+    assert "/opt/lldp-runner" not in text
+
+
 def test_operator_launchers_are_shipped_and_executable() -> None:
     """Keep the documented operational helpers in source releases as executables."""
 
