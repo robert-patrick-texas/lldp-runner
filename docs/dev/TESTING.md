@@ -149,6 +149,19 @@ both `member_presence` and `protocol_evidence`, with exact member-scoped events.
 Discovery scheduling, Gufo behavior, collector output, and retry budgets remain
 unchanged from 0.32.7.
 
+## 0.40.2 focused release tests
+
+`test_lrun_report.py` runs `lrun-compare` and `lrun-device` as commands,
+without the project's packages, on small saved runs. The newest runs are chosen
+by completion time, not by run ID, and unfinished runs are left out. The tests
+cover every total, each list, a device in both runs, neighbors that one run
+names differently, Ctrl-C, control characters in device text, and wrong run IDs
+and names. The live answers come from `inspection_json()`, the code behind
+`lrun-get --json`, for a device that answers, fails, or is refused.
+
+The reports also ran on a large real discovery, and the live query ran through
+the real launchers against a net-snmp agent with LLDP neighbors.
+
 ## 0.40.1 focused release tests
 
 0.40.1 changes documentation and the website build, not the application. The

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.40.2 - 2026-12-31
 
 - Add `scripts/lrun-compare`, which compares the key results of the two newest
   runs: run time, missing data, timeouts, request sizes, and the networks,
