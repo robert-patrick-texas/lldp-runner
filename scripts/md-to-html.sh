@@ -7,7 +7,7 @@
 # to the generated flat HTML names so documentation navigation keeps working.
 # In a git work tree, Markdown that git ignores is left out.
 #
-# Last updated December 3, 2026.
+# Last updated December 30, 2026.
 #
 # Prerequisite (Ubuntu/Debian):
 #
@@ -200,8 +200,13 @@ if ((${#markdown_files[@]} > 0)); then
             git_ignored["$ignored_file"]=1
         done < <(
             printf '%s\0' "${markdown_files[@]}" |
-                git -C "$PROJECT_DIR" check-ignore -z --stdin 2>/dev/null || true
+                git -C "$PROJECT_DIR" check-ignore -z --stdin
         )
+        # git exits 1 when it ignores none of the files, and higher on failure.
+        ignore_status=0
+        wait "$!" || ignore_status=$?
+        ((ignore_status <= 1)) || \
+            die "cannot ask git which Markdown files it ignores in: $PROJECT_DIR"
         tracked_files=()
         for md_file in "${markdown_files[@]}"; do
             [[ -n "${git_ignored[$md_file]+x}" ]] || tracked_files+=("$md_file")

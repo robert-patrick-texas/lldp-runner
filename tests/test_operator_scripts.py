@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -662,6 +663,84 @@ def test_markdown_publisher_skips_git_ignored_markdown(tmp_path: Path) -> None:
     for private in ("STATUS", "CLAUDE.local", "local-notes"):
         assert private not in index
         assert private not in manifest
+
+
+def test_markdown_publisher_stops_when_check_ignore_fails(tmp_path: Path) -> None:
+    """A failed ignore query must not publish the files it could not judge."""
+
+    script = PROJECT_ROOT / "scripts" / "md-to-html.sh"
+    project = tmp_path / "sample-project"
+    _write_private_markdown_project(project)
+    subprocess.run(["git", "-C", str(project), "init", "-q"], check=True)
+
+    real_git = shutil.which("git")
+    assert real_git is not None
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake_git = bin_dir / "git"
+    fake_git.write_text(
+        f'#!/bin/sh\ncase " $* " in *" check-ignore "*) exit 128 ;; esac\nexec "{real_git}" "$@"\n',
+        encoding="utf-8",
+    )
+    fake_git.chmod(0o755)
+
+    output = tmp_path / "html"
+    env = os.environ.copy()
+    env["PANDOC_BIN"] = str(_write_fake_pandoc(tmp_path))
+    env["PATH"] = f"{bin_dir}:{env['PATH']}"
+    result = subprocess.run(
+        [str(script), "--project-dir", str(project), "--output-dir", str(output)],
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode != 0
+    assert "cannot ask git which Markdown files it ignores" in result.stderr
+    assert not output.exists()
+
+
+def test_markdown_publisher_publishes_when_git_ignores_nothing(tmp_path: Path) -> None:
+    """git check-ignore exits 1 when no file is ignored; that is not a failure."""
+
+    script = PROJECT_ROOT / "scripts" / "md-to-html.sh"
+    project = tmp_path / "sample-project"
+    project.mkdir()
+    (project / "README.md").write_text("# Root\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(project), "init", "-q"], check=True)
+
+    output = tmp_path / "html"
+    env = os.environ.copy()
+    env["PANDOC_BIN"] = str(_write_fake_pandoc(tmp_path))
+    subprocess.run(
+        [str(script), "--project-dir", str(project), "--output-dir", str(output)],
+        check=True,
+        env=env,
+        text=True,
+        capture_output=True,
+    )
+
+    assert (output / "README.html").is_file()
+
+
+def test_repository_ignores_agent_worktrees(tmp_path: Path) -> None:
+    """Agent worktrees under .claude/ hold Markdown that must stay unpublished."""
+
+    project = tmp_path / "clone"
+    (project / ".claude" / "worktrees" / "agent").mkdir(parents=True)
+    shutil.copy(PROJECT_ROOT / ".gitignore", project / ".gitignore")
+    note = project / ".claude" / "worktrees" / "agent" / "README.md"
+    note.write_text("# Copy\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(project), "init", "-q"], check=True)
+
+    ignored = subprocess.run(
+        ["git", "-C", str(project), "check-ignore", "-q", str(note)],
+        check=False,
+        env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull},
+    )
+
+    assert ignored.returncode == 0
 
 
 def test_markdown_publisher_refuses_work_tree_git_cannot_read(tmp_path: Path) -> None:

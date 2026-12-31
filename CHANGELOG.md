@@ -30,8 +30,9 @@
 - `scripts/md-to-html.sh` leaves out Markdown that git ignores when the
   project directory is a git work tree, so local notes and status files kept
   beside the source are never published. It stops instead of publishing when
-  the directory holds `.git` but git cannot answer. An exported or installed
-  tree publishes as before.
+  the directory holds `.git` but git cannot answer, or when its ignore check
+  fails. An exported or installed tree publishes as before. `.gitignore` now
+  covers all of `.claude/`, so copies in agent worktrees are left out too.
 - Fix a missing platform model in `entity_mib_mode` `auto` and `brief` when a
   switch reports a stack row without a model. The model now comes from the
   lowest-numbered stack member that reports one; a model from `sysDescr` or the
