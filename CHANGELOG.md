@@ -5,9 +5,9 @@
 - Build the documentation website with `tools/md2html/`, the generator that
   vakr, segl, sunstone, flo, and netwatch use. Pages have an index of every page
   on the left, a light and a dark theme, and GitHub's heading anchors, and the
-  build stops at a broken link. Page addresses follow the folders:
-  `docs-SNMP.html` is now `docs/SNMP.html`. `scripts/md-to-html.sh` is
-  unchanged.
+  build stops at a broken link. A GitHub workflow publishes every push to
+  `main`. Page addresses follow the folders: `docs-SNMP.html` is now
+  `docs/SNMP.html`. `scripts/md-to-html.sh` is unchanged.
 - [`docs/INSTALL.md`](docs/INSTALL.md) says to update uv before a release that
   selects a new Python version. Python 3.15.3 needs uv 0.13.15 or newer.
 

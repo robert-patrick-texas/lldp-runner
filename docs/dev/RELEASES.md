@@ -99,21 +99,22 @@ use. It is an unchanged copy from
 [vakr](https://github.com/robert-patrick-texas/vakr) at commit `b7b8a8c`, where
 its tests and guide are. Update it there first, then copy it here.
 
-Build from an export of the commit to publish, never from a working folder, so
-that no local file becomes a page. Run this in the repository:
+`.github/workflows/pages.yml` publishes every push to `main`, so the site
+follows `main`, not the last release. A broken link or heading anchor stops the
+workflow, and the site stays as it was. In the repository's settings, Pages has
+the source "GitHub Actions".
+
+To check the pages before a push, commit the change and build an export of it.
+An export holds no local files:
 
 ```bash
 mkdir /tmp/lldp-docs /tmp/lldp-site
-git archive main | tar -x -C /tmp/lldp-docs
+git archive HEAD | tar -x -C /tmp/lldp-docs
 cd /tmp/lldp-docs
 uv run tools/md2html/md2html.py . /tmp/lldp-site --title lldp-runner \
-    --release X.Y.Z --check \
+    --release "$(uv version --short)" --check \
     --repo-url https://github.com/robert-patrick-texas/lldp-runner
 ```
-
-`--check` stops at a broken link or heading anchor. The site is the content of
-the `gh-pages` branch: replace every file there with the new build, keep an
-empty `.nojekyll`, commit, and push.
 
 ## GitHub release notes
 
