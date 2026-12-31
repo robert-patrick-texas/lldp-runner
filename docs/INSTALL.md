@@ -171,7 +171,7 @@ below the home directory is fine here because no other account uses it.
 
 ```bash
 mkdir -p ~/lldp-runner
-tar -xzf lldp-runner-0.39.1.tar.gz -C ~/lldp-runner --strip-components=1
+tar -xzf lldp-runner-0.40.0.tar.gz -C ~/lldp-runner --strip-components=1
 cd ~/lldp-runner
 uv sync --no-dev
 uv run lldp-runner generate-config
@@ -219,6 +219,8 @@ root. The Python version below is an example pin. The project selects Python
 3.15, so any 3.15 release works. When site standards require another version,
 3.13 or newer, install that one. Then set `UV_PYTHON` to it, such as
 `export UV_PYTHON=3.13`, before every uv command here and in `scripts/.private`.
+`sudo` drops exported variables, so add `UV_PYTHON=3.13` to each
+`sudo -u ... env` list too.
 
 ```bash
 sudo install -d -o root -g root -m 0755 /opt/shared/python
@@ -381,7 +383,7 @@ move the shared launchers onto a personal configuration.
 The published dependency declarations retain supported minimum versions. For
 maintainer-managed release environments, `[tool.uv]` applies exact runtime,
 test, static-analysis, and build constraints. The same selections are listed in
-`constraints/release-0.39.1.txt` for review. Run `uv lock`, then
+`constraints/release-0.40.0.txt` for review. Run `uv lock`, then
 `uv sync --all-groups --locked`, after extracting a release. This creates one
 site lockfile from the release constraints and prevents later synchronization
 from silently selecting a different tested toolchain. A deliberate dependency
@@ -534,7 +536,7 @@ files too.
 # ---------------------------------------------------------------------------
 # 0. Review these site-specific inputs before doing anything destructive.
 # ---------------------------------------------------------------------------
-ARCHIVE="$PWD/lldp-runner-0.39.1.tar.gz"
+ARCHIVE="$PWD/lldp-runner-0.40.0.tar.gz"
 CONFIG_SOURCE="/path/to/approved-config.toml"
 SEED_SOURCE="/path/to/approved-seed.list"
 DEVELOPER="lldp-maintainer"

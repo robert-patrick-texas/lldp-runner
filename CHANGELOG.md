@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.40.0 - 2026-12-30
 
 - Add `tools/release_loc.py`, which prints the Lines of Code table for a
   release's GitHub notes. It runs cloc on `git archive` of the release tag, so
@@ -36,7 +36,8 @@
 - Fix a missing platform model in `entity_mib_mode` `auto` and `brief` when a
   switch reports a stack row without a model. The model now comes from the
   lowest-numbered stack member that reports one; a model from `sysDescr` or the
-  stack row still wins. Seen on Catalyst 9500 StackWise Virtual pairs, the
+  stack row still wins. Mode `full` does the same when the chassis row it
+  selects has no model. Seen on Catalyst 9500 StackWise Virtual pairs, the
   Catalyst 3560CX-12PD-S, and Aruba CX 6300M. The top-level serial number stays
   blank on these devices, because serials drive device matching and each member
   keeps its own.
@@ -47,8 +48,9 @@
   become `HPE ANW`: check filters on the manufacturer and `cdp_manufacturers`.
 - Recognize `HPE ANW` in a neighbor's description and add it to the built-in
   `managed_manufacturers` list. A site that uses the built-in list now queries
-  every `HPE ANW` neighbor that reports a bridge, router, or switch capability.
-  A site that sets its own list must add `HPE ANW` to get this.
+  every `HPE ANW` neighbor that reports a bridge, router, or switch capability,
+  except access points. A site that sets its own list must add `HPE ANW` to get
+  this.
 - Add `snmp.mtu` and `[[snmp.path_rules]]` for paths that drop large packets,
   such as IPsec WAN links. `mtu` is the default for every device and starts at
   1500, which changes nothing. A path rule sets another MTU for named networks.

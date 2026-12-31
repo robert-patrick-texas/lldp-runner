@@ -735,7 +735,16 @@ def test_repository_ignores_agent_worktrees(tmp_path: Path) -> None:
     subprocess.run(["git", "-C", str(project), "init", "-q"], check=True)
 
     ignored = subprocess.run(
-        ["git", "-C", str(project), "check-ignore", "-q", str(note)],
+        [
+            "git",
+            "-C",
+            str(project),
+            "-c",
+            f"core.excludesFile={os.devnull}",
+            "check-ignore",
+            "-q",
+            str(note),
+        ],
         check=False,
         env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull},
     )

@@ -149,6 +149,33 @@ both `member_presence` and `protocol_evidence`, with exact member-scoped events.
 Discovery scheduling, Gufo behavior, collector output, and retry budgets remain
 unchanged from 0.32.7.
 
+## 0.40.0 focused release tests
+
+`test_entity.py` runs the collector against a stack row and its member rows in
+each ENTITY-MIB mode. A blank model must fall back to the lowest-numbered member
+that reports one. In `auto` and `brief`, a reported stack model must win, and
+the top-level serial number must stay blank. `test_classify.py` covers the Aruba
+CX manufacturer and release, ArubaOS-Switch text that must give no version, the
+built-in manufacturer list, and the shipped HPE rule example, which it loads
+from `configs/conf.d/`.
+
+`test_snmp_path_mtu.py` loads both examples from the path MTU section of
+[`docs/SNMP.md`](../SNMP.md) and checks the walk and GET limits for addresses
+inside and outside the named networks. It also encodes the largest SNMPv2c
+reply, checks the guide's table at every boundary, and rejects invalid settings.
+`test_snmp_resilience.py` checks that a path limit splits GET batches before and
+after a timeout.
+
+`test_operator_scripts.py` builds the documentation from trees with ignored
+notes, with nothing ignored, and with a failing `git check-ignore`. The build
+must leave the notes out, succeed, and stop, in that order.
+`test_release_loc.py` covers the Lines of Code tool: the files it counts, its
+table, and its errors.
+
+The complete suite runs on Python 3.13, 3.14, and 3.15. The path limits were
+also exercised with both SNMP backends against a net-snmp agent, behind a relay
+that drops every packet above 1400 bytes.
+
 ## 0.39.1 focused release tests
 
 0.39.1 adds `tools/flat_graph_compare.py`. `test_flat_graph_compare.py` drives
