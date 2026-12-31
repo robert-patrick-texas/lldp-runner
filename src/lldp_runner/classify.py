@@ -339,6 +339,7 @@ def infer_manufacturer(sys_object_id: str | None, description: str | None) -> st
         ("juniper", "Juniper"),
         ("junos", "Juniper"),
         ("arista", "Arista"),
+        ("hpe anw", "HPE ANW"),
         ("aruba", "Aruba"),
         ("hewlett packard", "HPE"),
         ("procurve", "HPE"),

@@ -48,6 +48,10 @@
   `sysDescr`, and request hardware, firmware, and software revisions for them
   in `auto` mode. Switches on older firmware that call themselves `Aruba` also
   become `HPE ANW`: check filters on the manufacturer and `cdp_manufacturers`.
+- Recognize `HPE ANW` in a neighbor's description and add it to the built-in
+  `managed_manufacturers` list. A site that uses the built-in list now queries
+  every `HPE ANW` neighbor that reports a bridge, router, or switch capability.
+  A site that sets its own list must add `HPE ANW` to get this.
 - `configs/conf.d/classification-hpe.toml.example` now matches numbered switch
   names such as `access-6300-2` and every Aruba CX part number, not only those
   that start with `JL`. An active copy of the file needs the same change.

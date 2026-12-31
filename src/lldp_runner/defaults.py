@@ -307,7 +307,7 @@ DEFAULTS: dict[str, Any] = {
         "address_rules": [],
         "name_rules": [],
         "evidence_rules": [],
-        "managed_manufacturers": ["Cisco", "Juniper", "Arista", "Aruba", "HPE"],
+        "managed_manufacturers": ["Cisco", "Juniper", "Arista", "Aruba", "HPE", "HPE ANW"],
         "managed_endpoint_patterns": [
             r"(?i)\bCisco\s+(IP\s+)?Phone\b",
             r"(?i)\bSEP[0-9A-F]{12}\b",

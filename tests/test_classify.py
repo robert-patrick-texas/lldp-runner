@@ -4,6 +4,7 @@ import pytest
 
 from lldp_runner.classify import Classifier, infer_manufacturer, infer_model_version
 from lldp_runner.config import load_config
+from lldp_runner.defaults import DEFAULTS
 from lldp_runner.models import Candidate, SystemDetails
 
 HPE_RULE_EXAMPLE = (
@@ -27,6 +28,38 @@ def test_managed_network_device_classification(config):
     )
     decision = classifier.classify_candidate(candidate)
     assert decision.category == "managed_device"
+
+
+@pytest.mark.parametrize(
+    ("capabilities", "expected"),
+    [
+        (["bridge", "router"], "managed_device"),
+        (["bridge", "wlanAccessPoint"], "managed_endpoint"),
+        ([], "unknown_device"),
+    ],
+)
+def test_built_in_list_recognizes_hpe_anw_neighbor(config, capabilities, expected):
+    config.classification.managed_manufacturers = list(
+        DEFAULTS["classification"]["managed_manufacturers"]
+    )
+    candidate = Candidate(
+        names=["hq-access-1"],
+        remote_description="HPE ANW R8S89A  FL.10.18.1002",
+        capabilities=capabilities,
+    )
+
+    assert Classifier(config).classify_candidate(candidate).category == expected
+
+
+def test_site_list_without_hpe_anw_leaves_neighbor_unknown(config):
+    config.classification.managed_manufacturers = ["Cisco", "Juniper", "HPE", "Aruba"]
+    candidate = Candidate(
+        names=["hq-access-1"],
+        remote_description="HPE ANW R8S89A  FL.10.18.1002",
+        capabilities=["bridge", "router"],
+    )
+
+    assert Classifier(config).classify_candidate(candidate).category == "unknown_device"
 
 
 def test_unknown_is_safe_default(config):

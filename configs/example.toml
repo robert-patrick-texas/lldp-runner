@@ -321,7 +321,7 @@ default_action = "allow"
 # Classification rule ordering: explicit address/name/evidence rules precede
 # built-in heuristic patterns.
 [classification]
-managed_manufacturers = ["Cisco", "Juniper", "Arista", "Aruba", "HPE"]
+managed_manufacturers = ["Cisco", "Juniper", "Arista", "Aruba", "HPE", "HPE ANW"]
 managed_endpoint_patterns = [
   "(?i)\\bCisco\\s+(IP\\s+)?Phone\\b",
   "(?i)\\bSEP[0-9A-F]{12}\\b",

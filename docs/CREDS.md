@@ -56,8 +56,8 @@ For learned neighbors, classification is evaluated in this general order:
 7. `unknown_device` when there is not enough evidence to query safely.
 
 The built-in managed-manufacturer list includes Cisco, Juniper, Arista, Aruba,
-and HPE. The heuristic requires network-device capability evidence such as
-router, bridge, or switch.
+HPE, and HPE ANW, the name that newer Aruba CX firmware reports. The heuristic
+requires network-device capability evidence such as router, bridge, or switch.
 
 Explicit classification rules can override the heuristics. See
 [ARCHITECTURE.md](ARCHITECTURE.md) for the complete classification model.

@@ -315,6 +315,7 @@ managed_manufacturers = [
   "Arista",
   "Aruba",
   "HPE",
+  "HPE ANW",
   "Palo Alto Networks",
 ]
 managed_endpoint_patterns = [
