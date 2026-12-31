@@ -52,6 +52,12 @@
   `managed_manufacturers` list. A site that uses the built-in list now queries
   every `HPE ANW` neighbor that reports a bridge, router, or switch capability.
   A site that sets its own list must add `HPE ANW` to get this.
+- Add `snmp.mtu` and `[[snmp.path_rules]]` for paths that drop large packets,
+  such as IPsec WAN links. `mtu` is the default for every device and starts at
+  1500, which changes nothing. A path rule sets another MTU for named networks.
+  Below 1500, LLDP-Runner asks for fewer values at a time, so that replies fit
+  in one packet instead of timing out first. This takes more requests. See
+  [`docs/SNMP.md`](docs/SNMP.md).
 - `configs/conf.d/classification-hpe.toml.example` now matches numbered switch
   names such as `access-6300-2` and every Aruba CX part number, not only those
   that start with `JL`. An active copy of the file needs the same change.

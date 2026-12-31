@@ -224,6 +224,73 @@ Original LLDP local-port collection retains its existing independent one-retry
 behavior. It does not consume adaptive retry capacity, and persistent failure
 keeps valid remote-neighbor rows with typed unresolved local-port identifiers.
 
+## Paths with a small MTU
+
+A tunnel, such as an IPsec WAN link, can drop every packet above its MTU. SNMP
+over UDP cannot discover that limit. A large table reply then never arrives, and
+the request times out before a smaller retry succeeds.
+
+Set the path MTU, and LLDP-Runner asks for fewer values at a time so that
+replies fit in one packet:
+
+- `snmp.mtu` is the default for every device. It starts at `1500`.
+- `[[snmp.path_rules]]` sets another MTU for named networks. The address that
+  LLDP-Runner queries decides the match, and the most specific network wins.
+
+Keep the default at 1500 when only some networks are behind a tunnel:
+
+```toml
+[snmp]
+mtu = 1500
+
+[[snmp.path_rules]]
+networks = ["198.51.100.0/24", "203.0.113.0/24"]
+mtu = 1400
+```
+
+Lower the default when most devices are behind a tunnel, and name the networks
+that carry full-size packets:
+
+```toml
+[snmp]
+mtu = 1400
+
+[[snmp.path_rules]]
+networks = ["192.0.2.0/24", "2001:db8:10::/48"]
+mtu = 1500
+```
+
+Set `mtu` in `config.toml` itself: it overrides the value in a `conf.d` file.
+Path rules from `conf.d` files add to the rules in `config.toml`. When both name
+the same network, the rule from `conf.d` wins.
+
+An MTU of 1500 or more adds no limit. LLDP-Runner then uses `max_repetitions` as
+configured, and a reply larger than one packet travels as IP fragments, which
+ordinary paths carry. Below 1500, table walks and GET requests are limited from
+the first request:
+
+| MTU | Values for each request |
+|---:|---:|
+| 1384 to 1499 | 4 |
+| 1090 to 1383 | 3 |
+| 796 to 1089 | 2 |
+| 576 to 795 | 1 |
+
+The limits allow for a 255-byte text in every value, over IPv6 with SNMPv3 and
+names of ordinary length, so a normal reply is much smaller. A reply can still
+be too large in rare cases, such as when a walk runs past the end of its table
+into longer values. The normal retry then asks for half as many values, but
+never fewer than one.
+
+A lower `max_repetitions` still wins. Smaller requests mean more of them: with
+the default `max_repetitions` of 20, a table walk at 1400 takes up to five times
+as many. The Gufo backend also holds each request to `per_device_rps`, so there
+a long walk can take up to five times as long. `discovery.json` shows the value
+each device started with as `initial_max_repetitions`.
+
+LLDP-Runner does not rely on the SNMPv3 `msgMaxSize` field for this. SNMPv2c has
+no such field, and some agents answer with an error instead of a shorter reply.
+
 ## Direct standalone diagnostics
 
 The release ships three executable diagnostics under `scripts/`. All bypass

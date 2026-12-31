@@ -177,6 +177,10 @@ DEFAULTS: dict[str, Any] = {
         "version": "3",
         "timeout_seconds": 3.0,
         "max_repetitions": 20,
+        # Path MTU for devices no path rule matches. 1500 adds no request limit;
+        # a smaller value limits requests so that replies fit in such a packet.
+        "mtu": 1500,
+        "path_rules": [],
         # Each logical operation and collector family has a bounded allowance.
         # General retries use the shared target cap. LLDP-family and CDP
         # collectors also have a protected reserve so earlier SYSTEM-MIB,

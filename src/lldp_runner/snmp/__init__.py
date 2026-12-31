@@ -6,7 +6,11 @@ from lldp_runner.config import AppConfig, CredentialConfig
 from lldp_runner.models import DirectCredential
 from lldp_runner.snmp.base import SnmpClient
 from lldp_runner.snmp.preflight import preflight_snmp_backend as preflight_snmp_backend
-from lldp_runner.snmp.resilience import AdaptiveSnmpClient, AdaptiveSnmpState
+from lldp_runner.snmp.resilience import (
+    AdaptiveSnmpClient,
+    AdaptiveSnmpState,
+    values_per_message,
+)
 from lldp_runner.snmp.selection import (
     SnmpBackendSelection,
     selected_snmp_backend,
@@ -16,10 +20,14 @@ from lldp_runner.snmp.selection import (
 def create_adaptive_snmp_state(config: AppConfig, address: str) -> AdaptiveSnmpState:
     """Build the transport state shared by one successful target discovery."""
 
+    max_repetitions = config.snmp.max_repetitions
+    path_limit = values_per_message(config.snmp.mtu_for(address))
+    if path_limit is not None:
+        max_repetitions = min(max_repetitions, path_limit)
     return AdaptiveSnmpState(
         target=address,
         timeout_seconds=config.snmp.timeout_seconds,
-        max_repetitions=config.snmp.max_repetitions,
+        max_repetitions=max_repetitions,
         per_device_rps=config.snmp.per_device_rps,
         retry_per_operation=config.snmp.retry_per_operation,
         retry_per_collector=config.snmp.retry_per_collector,
@@ -28,8 +36,9 @@ def create_adaptive_snmp_state(config: AppConfig, address: str) -> AdaptiveSnmpS
         structural_table_retry=config.snmp.structural_table_retry,
         timeout_multiplier=config.snmp.retry_timeout_multiplier,
         max_repetitions_multiplier=config.snmp.retry_max_repetitions_multiplier,
-        min_max_repetitions=config.snmp.retry_min_max_repetitions,
+        min_max_repetitions=min(config.snmp.retry_min_max_repetitions, max_repetitions),
         retry_inter_pdu_delay_ms=config.snmp.retry_inter_pdu_delay_ms,
+        max_get_oids=path_limit,
     )
 
 

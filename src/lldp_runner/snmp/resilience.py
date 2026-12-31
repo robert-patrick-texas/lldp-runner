@@ -52,6 +52,31 @@ _NEIGHBOR_COLLECTOR_FAMILIES = {
 _NEIGHBOR_COLLECTOR_FAMILY_NAMES = frozenset(_NEIGHBOR_COLLECTOR_FAMILIES.values())
 
 
+# Ordinary Ethernet paths carry larger replies as IP fragments, so requests are
+# limited only when the path MTU is below this size.
+_ORDINARY_MTU = 1500
+# IPv6 and UDP headers (48 bytes) plus the largest usual SNMPv3 authPriv wrapper.
+_MESSAGE_OVERHEAD_BYTES = 208
+# One 255-byte text, the longest in the collected tables, with its identifier.
+_LARGEST_VALUE_BYTES = 294
+
+
+def values_per_message(mtu: int) -> int | None:
+    """Return how many full-length values fit in one reply on a path.
+
+    Args:
+        mtu: Largest IP packet, in bytes, that the path carries.
+
+    Returns:
+        The number of 255-byte values that fit, at least one, or ``None`` when
+        the path needs no limit.
+    """
+
+    if mtu >= _ORDINARY_MTU:
+        return None
+    return max(1, (mtu - _MESSAGE_OVERHEAD_BYTES) // _LARGEST_VALUE_BYTES)
+
+
 @dataclass(frozen=True, slots=True)
 class SnmpTransportProfile:
     """Concrete backend settings for one open SNMP session."""
@@ -195,6 +220,7 @@ class AdaptiveSnmpState:
         max_repetitions_multiplier: float,
         min_max_repetitions: int,
         retry_inter_pdu_delay_ms: float,
+        max_get_oids: int | None = None,
         credential_route: str | None = None,
         credential_profile: str | None = None,
     ) -> None:
@@ -227,6 +253,8 @@ class AdaptiveSnmpState:
             raise ValueError("SNMP retry minimum max_repetitions is outside the configured range")
         if retry_inter_pdu_delay_ms < 0:
             raise ValueError("SNMP retry inter-PDU delay cannot be negative")
+        if max_get_oids is not None and max_get_oids < 1:
+            raise ValueError("SNMP max_get_oids must be at least 1")
 
         self.target = target
         self.credential_route = credential_route
@@ -237,6 +265,7 @@ class AdaptiveSnmpState:
         self.timeout_seconds = float(timeout_seconds)
         self.max_repetitions = int(max_repetitions)
         self.per_device_rps = float(per_device_rps)
+        self.max_get_oids = max_get_oids
         self.inter_pdu_delay_ms = 0.0
         self.retry_per_operation = int(retry_per_operation)
         self.retry_per_collector = int(retry_per_collector)
@@ -1120,12 +1149,9 @@ class AdaptiveSnmpClient:
     ) -> dict[str, object]:
         if not requested:
             return {}
-        if not self.state.degraded or len(requested) == 1:
-            return await client.get_many(list(requested))
-        chunk_size = max(
-            1,
-            math.ceil(len(requested) * self.state.max_repetitions_multiplier),
-        )
+        chunk_size = min(len(requested), self.state.max_get_oids or len(requested))
+        if self.state.degraded:
+            chunk_size = math.ceil(chunk_size * self.state.max_repetitions_multiplier)
         result: dict[str, object] = {}
         for index in range(0, len(requested), chunk_size):
             if index and self.state.inter_pdu_delay_ms > 0:

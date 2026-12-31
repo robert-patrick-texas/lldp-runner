@@ -1004,6 +1004,8 @@ Important SNMP controls include:
 snmp.backend
 snmp.timeout_seconds
 snmp.max_repetitions
+snmp.mtu
+snmp.path_rules
 snmp.per_device_rps
 snmp.retry_per_operation
 snmp.retry_per_collector
@@ -1025,6 +1027,11 @@ snmp.report_metrics
 total time required to query a device or walk several tables. One adaptive
 state belongs to one target address and credential route and follows a
 successful target from basic into detail collection.
+
+`mtu` and the most specific matching entry in `path_rules` give the path MTU for
+one target address. Below 1500, both GETBULK `max_repetitions` and the GET-MANY
+batch size are capped from the first request, so that a reply full of 255-byte
+texts fits in one packet. See [SNMP.md](SNMP.md) for the values.
 
 The first retry-eligible timeout or structural table failure degrades the
 transport profile. The default profile multiplies timeout by `1.5`, multiplies

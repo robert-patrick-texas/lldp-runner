@@ -19,6 +19,7 @@ from lldp_runner.defaults import DEFAULT_SNMP_BACKEND
 # operational consequence, not merely restate the option name. The same renderer
 # is used for ``generate-config`` and guides the shipped example configuration.
 ARRAY_TABLE_PATHS = {
+    "snmp.path_rules",
     "credential_rules.address",
     "credential_rules.name",
     "query_policy.address_rules",
@@ -165,6 +166,13 @@ COMMENTS: dict[str, tuple[str, ...]] = {
         "GETBULK max-repetitions value; larger values reduce round trips but "
         "increase response size/work.",
     ),
+    "snmp.mtu": (
+        "Largest IP packet, in bytes, that the path to a device carries, for "
+        "every device that no snmp.path_rules network matches (576 to 9216).",
+        "1500 or more adds no limit. A smaller value makes LLDP-Runner ask for "
+        "fewer values at a time, so that replies fit in one packet.",
+    ),
+    "snmp.path_rules": ("Path MTU for named networks. The most specific network wins.",),
     "snmp.retry_per_operation": (
         "Retries allowed for each logical scalar, batch, or table operation.",
     ),
@@ -546,6 +554,11 @@ def render_generated_config(data: Mapping[str, Any]) -> str:
     )
     lines.extend(
         [
+            "#",
+            "# Example path MTU for networks behind a tunnel:",
+            "# [[snmp.path_rules]]",
+            '# networks = ["198.51.100.0/24", "203.0.113.0/24"]',
+            "# mtu = 1400",
             "#",
             "# Example most-specific credential address rule:",
             "# [[credential_rules.address]]",

@@ -134,6 +134,11 @@ timeout_seconds = 3.0
 # GETBULK max-repetitions value; larger values reduce round trips but increase
 # response size and the amount of work an agent must complete per response.
 max_repetitions = 20
+# Largest IP packet, in bytes, that the path to a device carries, for every
+# device that no snmp.path_rules network matches (576 to 9216). 1500 or more
+# adds no limit. A smaller value makes LLDP-Runner ask for fewer values at a
+# time, so that replies fit in one packet. See docs/SNMP.md.
+mtu = 1500
 # Each logical operation may retry once, and each collector family may consume
 # at most one normal adaptive retry. LLDP and LLDPv2 share one family; CDP has a
 # separate family. General retries use retry_total_cap. The protected neighbor
@@ -182,6 +187,18 @@ entity_mib_mode = "full"
 # always
 # reports these lightweight metrics.
 report_metrics = false
+
+# Path MTU for named networks. The most specific network wins, and rules from
+# conf.d files add to these. With mtu = 1500 above, name the networks behind a
+# tunnel:
+# [[snmp.path_rules]]
+# networks = ["198.51.100.0/24", "203.0.113.0/24"]
+# mtu = 1400
+#
+# With mtu = 1400 above, name the networks that carry full-size packets:
+# [[snmp.path_rules]]
+# networks = ["192.0.2.0/24", "2001:db8:10::/48"]
+# mtu = 1500
 
 # Two ICMP wake-up probes precede the first SNMP attempt for each candidate
 # address.

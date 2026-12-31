@@ -126,6 +126,20 @@ class DiscoveryConfig:
 
 
 @dataclass(slots=True)
+class SnmpPathRule:
+    """Set the path MTU for one or more management-address networks."""
+
+    mtu: int
+    network: str | None = None
+    networks: list[str] = field(default_factory=list)
+
+    def network_values(self) -> list[str]:
+        """Return this rule's de-duplicated network selectors in policy order."""
+
+        return _rule_values(self.network, self.networks)
+
+
+@dataclass(slots=True)
 class SnmpConfig:
     """SNMP transport limits and collector behavior used by network commands."""
 
@@ -134,6 +148,8 @@ class SnmpConfig:
     version: str = DEFAULTS["snmp"]["version"]
     timeout_seconds: float = DEFAULTS["snmp"]["timeout_seconds"]
     max_repetitions: int = DEFAULTS["snmp"]["max_repetitions"]
+    mtu: int = DEFAULTS["snmp"]["mtu"]
+    path_rules: list[SnmpPathRule] = field(default_factory=list)
     retry_per_operation: int = DEFAULTS["snmp"]["retry_per_operation"]
     retry_per_collector: int = DEFAULTS["snmp"]["retry_per_collector"]
     retry_total_cap: int = DEFAULTS["snmp"]["retry_total_cap"]
@@ -170,6 +186,26 @@ class SnmpConfig:
 
         self.backend = str(self.backend).strip().casefold()
         self.entity_mib_mode = str(self.entity_mib_mode).casefold()
+
+    def mtu_for(self, address: str) -> int:
+        """Return the path MTU for one device address.
+
+        Args:
+            address: IPv4 or IPv6 address that SNMP requests are sent to.
+
+        Returns:
+            The MTU of the most specific matching path rule, or the default
+            ``mtu``. The first rule wins when two networks are equally specific.
+        """
+
+        ip = ipaddress.ip_address(address)
+        matches = [
+            (network.prefixlen, rule.mtu)
+            for rule in self.path_rules
+            for value in rule.network_values()
+            if ip in (network := ipaddress.ip_network(value, strict=False))
+        ]
+        return max(matches, key=lambda match: match[0])[1] if matches else self.mtu
 
 
 @dataclass(slots=True)
@@ -1109,7 +1145,9 @@ def _build_app(
     paths = _build_dataclass(PathsConfig, _section(raw, "paths"))
     time_cfg = _build_dataclass(TimeConfig, _section(raw, "time"))
     discovery = _build_dataclass(DiscoveryConfig, _section(raw, "discovery"))
-    snmp = _build_dataclass(SnmpConfig, _section(raw, "snmp"))
+    snmp_raw = dict(_section(raw, "snmp"))
+    path_rules = [_build_dataclass(SnmpPathRule, x) for x in snmp_raw.pop("path_rules", [])]
+    snmp = _build_dataclass(SnmpConfig, {**snmp_raw, "path_rules": path_rules})
     icmp = _build_dataclass(IcmpConfig, _section(raw, "icmp"))
     output_raw = dict(_section(raw, "output"))
     custom_csv_raw = output_raw.pop("custom_csv", {})
@@ -2064,6 +2102,25 @@ def validate_config(
                 ipaddress.ip_network(network, strict=False)
             except (ValueError, TypeError) as exc:
                 errors.append(f"{context} network {network!r}: {exc}")
+
+    def validate_mtu(value: object, context: str) -> None:
+        """Append a validation error for an MTU that is not a usable integer.
+
+        Args:
+            value: Configured MTU in bytes.
+            context: Human-readable setting label for error messages.
+
+        Returns:
+            ``None``. Problems are appended to the enclosing ``errors`` list.
+        """
+
+        if isinstance(value, bool) or not isinstance(value, int) or not 576 <= value <= 9216:
+            errors.append(f"{context} must be an integer from 576 to 9216")
+
+    validate_mtu(config.snmp.mtu, "snmp.mtu")
+    for rule in config.snmp.path_rules:
+        validate_networks(rule.network_values(), "snmp path rule")
+        validate_mtu(rule.mtu, "snmp path rule mtu")
 
     def validate_regexes(values: list[str], context: str) -> None:
         """Append validation errors for an empty or invalid regex rule list.

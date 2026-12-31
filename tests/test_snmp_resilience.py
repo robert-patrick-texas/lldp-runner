@@ -287,6 +287,29 @@ def test_degraded_get_many_uses_half_sized_oid_batches() -> None:
     assert factory.get_many_requests == [["1", "2", "3"], ["4", "5"]]
 
 
+def test_path_limit_splits_get_many_before_and_after_a_timeout() -> None:
+    """A path limit applies from the first request, and a retry halves it again."""
+
+    oids = [f"1.3.6.1.{index}" for index in range(10)]
+    factory = _Factory(
+        get_many=[{"first": 1}, {"second": 2}, {"third": 3}, TimeoutError(), *([{}] * 5)]
+    )
+
+    async def run() -> dict[str, object]:
+        state = _state("198.18.0.44", retry_delay_ms=0.0)
+        state.max_get_oids = 4
+        async with AdaptiveSnmpClient(factory, state=state) as client:
+            result = await client.get_many(oids)
+            await client.get_many(oids)
+            return result
+
+    result = asyncio.run(run())
+
+    assert result == {"first": 1, "second": 2, "third": 3}
+    assert [len(batch) for batch in factory.get_many_requests] == [4, 4, 2, 4, 2, 2, 2, 2, 2]
+    assert [oid for batch in factory.get_many_requests[:3] for oid in batch] == oids
+
+
 def test_degraded_profile_survives_reopen_between_basic_and_detail_sessions() -> None:
     """The successful address keeps its slowdown settings for later collectors."""
 
