@@ -375,7 +375,7 @@ The macro comparison evaluates:
 
 It does not compare error message text as topology. It does use host state and
 neighbor-collector errors to determine whether one side had complete topology
-coverage. See [section 14](#collection-completeness-and-uncertainty).
+coverage. See [section 14](#14-collection-completeness-and-uncertainty).
 
 The terminal output begins with source and result information, then a count
 summary. A representative summary is:

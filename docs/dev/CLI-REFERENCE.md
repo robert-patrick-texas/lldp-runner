@@ -35,7 +35,10 @@ update.
 - `tools/release_loc.py`: prints the Lines of Code table for a release tag's
   GitHub notes. It runs cloc on `git archive` of the tag, so only tracked
   first-party files are counted, and needs only the standard library.
-- `md-to-html.sh`: documentation conversion helper.
+- `tools/md2html/`: builds the documentation website and checks its links. See
+  [`RELEASES.md`](RELEASES.md#documentation-site).
+- `md-to-html.sh`: converts the documentation to flat HTML pages with pandoc,
+  for a local web server.
 
 ## Change checklist
 

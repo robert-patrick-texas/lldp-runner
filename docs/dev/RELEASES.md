@@ -91,6 +91,30 @@ State exactly which checks passed, failed, or were not available. Include base
 and artifact hashes, test counts, schema versions, archive-root validation, and
 any limitation of the validation environment.
 
+## Documentation site
+
+<https://robert-patrick-texas.github.io/lldp-runner/> is built with
+`tools/md2html/`, the generator that vakr, segl, sunstone, flo, and netwatch
+use. It is an unchanged copy from
+[vakr](https://github.com/robert-patrick-texas/vakr) at commit `b7b8a8c`, where
+its tests and guide are. Update it there first, then copy it here.
+
+Build from an export of the commit to publish, never from a working folder, so
+that no local file becomes a page. Run this in the repository:
+
+```bash
+mkdir /tmp/lldp-docs /tmp/lldp-site
+git archive main | tar -x -C /tmp/lldp-docs
+cd /tmp/lldp-docs
+uv run tools/md2html/md2html.py . /tmp/lldp-site --title lldp-runner \
+    --release X.Y.Z --check \
+    --repo-url https://github.com/robert-patrick-texas/lldp-runner
+```
+
+`--check` stops at a broken link or heading anchor. The site is the content of
+the `gh-pages` branch: replace every file there with the new build, keep an
+empty `.nojekyll`, commit, and push.
+
 ## GitHub release notes
 
 GitHub renders every newline in a release body as a line break, so write each
