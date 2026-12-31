@@ -30,20 +30,21 @@ SNMPv3 response security engine ID rather than the manager's local engine ID.
 LLDP-Runner's established adaptive retry layer remains the sole retry owner.
 
 Version 0.36.1 makes PySNMP SNMPv3 authPriv self-contained and fail-fast. The
-runtime now installs `cryptography>=50.0`; the exact Linux release set pins
-50.0.1. Before a PySNMP run or active single-device inspection can contact the
-network, LLDP-Runner constructively verifies every AES-128/DES privacy cipher
-that its reachable configured or direct seed credentials may use. A missing or
-unusable local provider produces the sanitized
+runtime now installs `cryptography>=50.0`; the exact Linux release set pins a
+tested version. Before a PySNMP run or active single-device inspection can
+contact the network, LLDP-Runner constructively verifies every AES-128/DES
+privacy cipher that its reachable configured or direct seed credentials may use.
+A missing or unusable local provider produces the sanitized
 `snmp_backend_capability` error instead of a per-device authentication failure,
 and it consumes no SNMP retry budget. SNMPv2c and Gufo runs do not perform this
 crypto probe.
 
 Version 0.36.2 uses cryptography's supported decrepit namespace for the local
-AES-CFB capability probe. PySNMP 7.1.29 still accesses the former namespace
-during its real RFC 3826 AES operation, so LLDP-Runner temporarily suppresses
-only that package's exact `CryptographyDeprecationWarning` message from the
-exact PySNMP AES module. SNMPv2c and DES routes do not install the filter, and
+AES-CFB capability probe. PySNMP 7.1.29, the oldest supported release, accesses
+the former namespace during its real RFC 3826 AES operation, so LLDP-Runner
+temporarily suppresses only that package's exact
+`CryptographyDeprecationWarning` message from the exact PySNMP AES module.
+SNMPv2c and DES routes do not install the filter, and
 changed or unrelated warnings remain visible. A mixed run may perform one
 run-scoped authPriv preflight because other reachable routes use SNMPv3, but no
 cryptography operation is part of an SNMPv2c request.

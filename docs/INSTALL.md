@@ -34,22 +34,22 @@ resuming an existing Gufo run, ensure the effective backend still resolves to
 the mismatch before discovery.
 
 PySNMP SNMPv3 authPriv also requires a usable local cryptography provider.
-0.37.0 declares `cryptography>=50.0` and pins 50.0.1 in the exact Linux release
-constraints. Before a PySNMP discovery run or active `get-neighbors` request,
-LLDP-Runner performs fixed-byte AES-128/AES-256/DES operations for every
-privacy mapping that reachable credentials may use. This check resolves no
-secrets and sends no packets. A failure stops startup with a sanitized local
-backend-capability error instead of producing one cipher failure for every
-device. Gufo and PySNMP
-SNMPv2c-only invocations skip this probe. A mixed run can still execute one
-startup probe for another reachable SNMPv3 route; the SNMPv2c request path does
-not use cryptography. Version 0.37.0 imports the probe's CFB mode from
-cryptography's decrepit namespace and narrowly filters only PySNMP 7.1.29's
-known exact AES warning during real authPriv requests. Gufo accepts only
-SHA-1/MD5 authentication and AES-128/DES privacy. PySNMP also accepts SHA-256
-authentication, `aes256` for the common Reeder/Cisco AES-256 mapping, and
-`aes256-blumenthal` for the distinct Blumenthal localization; incompatible Gufo
-credentials fail validation before secrets or network access.
+LLDP-Runner declares `cryptography>=50.0` and pins one tested version in the
+exact Linux release constraints. Before a PySNMP discovery run or active
+`get-neighbors` request, LLDP-Runner performs fixed-byte AES-128/AES-256/DES
+operations for every privacy mapping that reachable credentials may use. This
+check resolves no secrets and sends no packets. A failure stops startup with a
+sanitized local backend-capability error instead of producing one cipher failure
+for every device. Gufo and PySNMP SNMPv2c-only invocations skip this probe. A
+mixed run can still execute one startup probe for another reachable SNMPv3
+route; the SNMPv2c request path does not use cryptography. Version 0.37.0
+imports the probe's CFB mode from cryptography's decrepit namespace and narrowly
+filters only PySNMP 7.1.29's known exact AES warning during real authPriv
+requests. Gufo accepts only SHA-1/MD5 authentication and AES-128/DES privacy.
+PySNMP also accepts SHA-256 authentication, `aes256` for the common Reeder/Cisco
+AES-256 mapping, and `aes256-blumenthal` for the distinct Blumenthal
+localization; incompatible Gufo credentials fail validation before secrets or
+network access.
 
 Development tooling declared in `pyproject.toml` includes pytest, Ruff, and Ty.
 The build backend requires `uv_build >=0.12.5`. Project dependency declarations
@@ -215,8 +215,10 @@ by one account.
 
 Install uv itself somewhere every operator/service can execute it, such as
 `/usr/local/bin`. Then install the managed Python into the shared directory as
-root. The Python version below is an example pin; another Python 3.13-or-newer
-release may be used when required by site standards.
+root. The Python version below is an example pin. The project selects Python
+3.15, so any 3.15 release works. When site standards require another version,
+3.13 or newer, install that one. Then set `UV_PYTHON` to it, such as
+`export UV_PYTHON=3.13`, before every uv command here and in `scripts/.private`.
 
 ```bash
 sudo install -d -o root -g root -m 0755 /opt/shared/python
@@ -225,21 +227,21 @@ sudo env UV_PYTHON_INSTALL_DIR=/opt/shared/python \
     /usr/local/bin/uv python install \
         --install-dir /opt/shared/python \
         --no-bin \
-        3.14.10
+        3.15.3
 ```
 
 uv installs each patch release in its own directory and maintains a
 minor-version link that project environments refer to:
 
 ```text
-/opt/shared/python/cpython-3.14.10-linux-x86_64-gnu/
-/opt/shared/python/cpython-3.14-linux-x86_64-gnu -> cpython-3.14.10-...
+/opt/shared/python/cpython-3.15.3-linux-x86_64-gnu/
+/opt/shared/python/cpython-3.15-linux-x86_64-gnu -> cpython-3.15.3-...
 /opt/lldp-runner/.venv/bin/python
-    -> /opt/shared/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14
+    -> /opt/shared/python/cpython-3.15-linux-x86_64-gnu/bin/python3.15
 ```
 
-`--no-bin` keeps uv from adding `python3.14` links to root's `~/.local/bin`.
-Installing a later 3.14 patch the same way moves the minor-version link, so the
+`--no-bin` keeps uv from adding `python3.15` links to root's `~/.local/bin`.
+Installing a later 3.15 patch the same way moves the minor-version link, so the
 project environment uses the new interpreter without another `uv sync`.
 
 `UV_PYTHON_INSTALL_DIR` must be visible to every later uv command that needs
@@ -537,7 +539,7 @@ CONFIG_SOURCE="/path/to/approved-config.toml"
 SEED_SOURCE="/path/to/approved-seed.list"
 DEVELOPER="lldp-maintainer"
 OPERATORS=(operator1 operator2)
-PYTHON_VERSION="3.14.10"
+PYTHON_VERSION="3.15.3"
 
 [[ -f "$ARCHIVE" ]] || { echo "Missing archive: $ARCHIVE" >&2; exit 1; }
 [[ -f "$CONFIG_SOURCE" ]] || {
@@ -756,13 +758,16 @@ which leave `var/` alone, before synchronizing:
 sudo tar -xzf lldp-runner-NEW.tar.gz -C /opt/lldp-runner --strip-components=1
 ```
 
+A release can select a new Python version: 0.40.0 moves to 3.15. Install that
+version first, as root and as in step 7, or `uv sync` stops with an error.
+
 Python patch releases are installed by root as in step 7 with the new version.
 The minor-version link moves to the new patch, and the project environment uses
 it immediately. Remove an old patch once nothing else depends on it:
 
 ```bash
 sudo env UV_PYTHON_INSTALL_DIR=/opt/shared/python \
-    /usr/local/bin/uv python uninstall --install-dir /opt/shared/python 3.14.9
+    /usr/local/bin/uv python uninstall --install-dir /opt/shared/python 3.15.2
 ```
 
 Ordinary operators should continue using the `lrun-*` launchers. Because the

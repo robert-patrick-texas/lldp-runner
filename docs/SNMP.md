@@ -74,10 +74,10 @@ its own boundary.
 ### PySNMP authPriv cryptography preflight
 
 PySNMP delegates strong SNMPv3 privacy ciphers to the installed `cryptography`
-provider. LLDP-Runner 0.37.0 declares `cryptography>=50.0`; the exact Linux
-release constraints pin 50.0.1. Package metadata alone is not enough to prove
-that the provider and its native bindings can execute every configured cipher,
-so active PySNMP startup performs a constructive local check.
+provider. LLDP-Runner declares `cryptography>=50.0`; the exact Linux release
+constraints pin one tested version. Package metadata alone is not enough to
+prove that the provider and its native bindings can execute every configured
+cipher, so active PySNMP startup performs a constructive local check.
 
 After backend selection and durable resume-backend validation, but before a run
 manifest, worker process, DNS seed resolution, ICMP request, or SNMP request,
@@ -109,8 +109,10 @@ cryptography in any SNMPv2c packet or request path.
 
 ### Temporary PySNMP AES warning filter
 
-PySNMP 7.1.29 still references CFB through cryptography's former primitives
-namespace while performing its AES privacy operations. Version 0.36.3 installs
+PySNMP 7.1.29, the oldest supported release, references CFB through
+cryptography's former primitives namespace while performing its AES privacy
+operations. The release pinned here uses the new namespace, so the filter then
+has nothing to match. Version 0.36.3 installs
 a temporary process warning filter only when a PySNMP SNMPv3 AES-128 or AES-256
 route is constructed. The filter matches all three of these attributes exactly:
 
@@ -195,6 +197,15 @@ Gufo SNMP 0.13.0 brackets a raw IPv6 literal itself, so construction succeeds
 on the first attempt and the compatibility path stays dormant. The path remains
 as containment. LLDP-Runner requires `gufo-snmp>=0.13.0`, which moved
 `SnmpSession` from `gufo.snmp` to `gufo.snmp.aio`.
+
+### Gufo and large SNMPv3 replies
+
+With SNMPv3, Gufo SNMP 0.13.0 and 0.14.0 can return part of a table and report
+no error when a device's replies are large. In a lab, a walk of 391 long values
+returned 20 to 30 of them at 10 or more values for each request, and all of them
+at 4. PySNMP, the default backend, reports an error in that case. A site that
+needs Gufo with SNMPv3 can set [`snmp.mtu`](#paths-with-a-small-mtu) to `1400`,
+which limits each request to 4 values.
 
 ## Phase and error model
 
