@@ -220,7 +220,7 @@ root. The Python version below is an example pin. The project selects Python
 3.13 or newer, install that one. Then set `UV_PYTHON` to it, such as
 `export UV_PYTHON=3.13`, before every uv command here and in `scripts/.private`.
 `sudo` drops exported variables, so add `UV_PYTHON=3.13` to each
-`sudo -u ... env` list too.
+`sudo -u ... env` list too. Python 3.15.3 needs uv 0.13.15 or newer.
 
 ```bash
 sudo install -d -o root -g root -m 0755 /opt/shared/python
@@ -760,8 +760,12 @@ which leave `var/` alone, before synchronizing:
 sudo tar -xzf lldp-runner-NEW.tar.gz -C /opt/lldp-runner --strip-components=1
 ```
 
-A release can select a new Python version: 0.40.0 moves to 3.15. Install that
-version first, as root and as in step 7, or `uv sync` stops with an error.
+A release can select a new Python version: 0.40.0 moves to 3.15. Take these two
+steps before synchronizing. Without them, `uv sync` stops with an error.
+
+1. Update uv by repeating the install command in step 5. Python 3.15.3 needs uv
+   0.13.15 or newer; an older uv reports `No download found`.
+2. Install the new Python version as root, as in step 7.
 
 Python patch releases are installed by root as in step 7 with the new version.
 The minor-version link moves to the new patch, and the project environment uses
