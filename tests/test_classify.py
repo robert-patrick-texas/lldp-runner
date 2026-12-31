@@ -1,5 +1,14 @@
-from lldp_runner.classify import Classifier, infer_manufacturer
-from lldp_runner.models import Candidate
+from pathlib import Path
+
+import pytest
+
+from lldp_runner.classify import Classifier, infer_manufacturer, infer_model_version
+from lldp_runner.config import load_config
+from lldp_runner.models import Candidate, SystemDetails
+
+HPE_RULE_EXAMPLE = (
+    Path(__file__).resolve().parents[1] / "configs" / "conf.d" / "classification-hpe.toml.example"
+)
 
 
 def test_endpoint_classification(config):
@@ -28,6 +37,80 @@ def test_unknown_is_safe_default(config):
 
 def test_enterprise_oid_manufacturer():
     assert infer_manufacturer("1.3.6.1.4.1.9.1.1208", None) == "Cisco"
+
+
+@pytest.mark.parametrize(
+    ("sys_object_id", "sys_descr", "version"),
+    [
+        (
+            "1.3.6.1.4.1.47196.4.1.1.1.101",
+            "HPE ANW JL659A 6300M 48SR5 CL6 PoE 4SFP56 Swch FL.10.18.1002",
+            "FL.10.18.1002",
+        ),
+        (
+            "1.3.6.1.4.1.47196.4.1.1.1.116",
+            "HPE ANW R8S89A 6300M 24SR CL6 PoE 2p50G 2p25G Sw FL.10.16.1051",
+            "FL.10.16.1051",
+        ),
+        (
+            "1.3.6.1.4.1.47196.4.1.1.1.4",
+            "Aruba JL635A 8325 GL.10.06.0110-2-gabc123",
+            "GL.10.06.0110-2-gabc123",
+        ),
+    ],
+)
+def test_aruba_cx_manufacturer_and_version(sys_object_id, sys_descr, version):
+    system = SystemDetails(sys_object_id=sys_object_id, sys_descr=sys_descr)
+
+    assert infer_manufacturer(sys_object_id, sys_descr) == "HPE ANW"
+    assert infer_model_version(system) == (None, version)
+
+
+@pytest.mark.parametrize(
+    "sys_descr",
+    [
+        "HP J9850A Switch 5406Rzl2, revision KB.15.18.0013m, ROM KB.16.01.0006",
+        "Aruba JL253A 2930F-24G Switch, revision WC.16.11.0012, ROM WC.16.01.0006",
+        "Example switch FL.10.18.1002",
+    ],
+)
+def test_aruba_cx_release_pattern_ignores_other_systems(sys_descr):
+    """ArubaOS-Switch ends with its boot ROM, which is not the running release."""
+
+    assert infer_model_version(SystemDetails(sys_descr=sys_descr))[1] is None
+
+
+@pytest.mark.parametrize(
+    ("name", "description", "expected"),
+    [
+        ("hq-access-6300", "HPE ANW JL659A  FL.10.18.1002", "managed_device"),
+        ("hq-access-6300-1", "HPE ANW JL659A  FL.10.18.1002", "managed_device"),
+        ("hq-access-6300-12.net.example.com", "HPE ANW R8S90A  FL.10.18.1002", "managed_device"),
+        ("hq-access-6200-2", "Aruba JL725A  ML.10.13.1000", "managed_device"),
+        ("hq-access-6300", "Aruba R8S89A  FL.10.13.1000", "managed_device"),
+        ("hq-access-6300-lab", "HPE ANW JL659A  FL.10.18.1002", "unknown_device"),
+        ("hq-access-63001", "HPE ANW JL659A  FL.10.18.1002", "unknown_device"),
+        ("hq-access-6300-1", "Example Networks switch", "unknown_device"),
+    ],
+)
+def test_shipped_hpe_rule_example(config_file, name, description, expected):
+    """The example file must recognize numbered names and every CX part number."""
+
+    config_file.write_text(
+        config_file.read_text(encoding="utf-8")
+        + "\n"
+        + HPE_RULE_EXAMPLE.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    config = load_config(config_file)
+    # Leave only the shipped rule able to recognize these neighbors.
+    config.classification.managed_manufacturers = []
+
+    decision = Classifier(config).classify_candidate(
+        Candidate(names=[name], remote_description=description, capabilities=["bridge"])
+    )
+
+    assert decision.category == expected
 
 
 def test_classification_name_rule_order_is_rule_first(config):

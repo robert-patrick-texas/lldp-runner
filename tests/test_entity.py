@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 import pytest
 
 from lldp_runner.collectors.entity import (
+    COL_CLASS,
     COL_CONTAINED_IN,
     COL_DESCR,
     COL_FIRMWARE_REV,
@@ -70,6 +71,55 @@ class FakeEntityClient:
         ):
             raise RuntimeError("agent rejected ENTITY structure lookup")
         return {oid: self.values[oid] for oid in oids if oid in self.values}
+
+
+def _collect_stack(mode: str, stack_model: str, member_models: Mapping[int, str]) -> SystemDetails:
+    """Run the collector against a stack row and its member chassis rows.
+
+    Args:
+        mode: ENTITY-MIB query mode to exercise.
+        stack_model: Model reported by the ``stack(11)`` row; may be blank.
+        member_models: Model reported by each member, keyed by member number.
+            Higher members get lower indexes, so index order cannot pass for
+            member order.
+
+    Returns:
+        System identity after ENTITY-MIB enrichment.
+    """
+
+    stack_index = 1
+    values: dict[str, object] = {
+        _oid(COL_CLASS, stack_index): 11,
+        _oid(COL_CONTAINED_IN, stack_index): 0,
+        _oid(COL_NAME, stack_index): "Stack",
+        _oid(COL_MODEL_NAME, stack_index): stack_model,
+    }
+    for number, model in member_models.items():
+        index = 1000 - number
+        values.update(
+            {
+                _oid(COL_CLASS, index): 3,
+                _oid(COL_CONTAINED_IN, index): stack_index,
+                _oid(COL_PARENT_REL_POS, index): number,
+                _oid(COL_NAME, index): f"Switch {number}",
+                _oid(COL_SERIAL_NUMBER, index): f"SER{number}",
+                _oid(COL_MODEL_NAME, index): model,
+            }
+        )
+    client = FakeEntityClient(
+        walks={
+            ENT_PHYSICAL_ENTRY: list(values.items()),
+            ENT_PHYSICAL_CLASS: [
+                (oid, value)
+                for oid, value in values.items()
+                if oid.startswith(f"{ENT_PHYSICAL_CLASS}.")
+            ],
+        },
+        values=values,
+    )
+    system = SystemDetails(manufacturer="Cisco", sys_descr="Cisco IOS XE switch")
+    asyncio.run(enrich_system_from_entity_mib(client, system, mode))
+    return system
 
 
 def test_full_mode_preserves_historical_complete_entry_walk() -> None:
@@ -283,6 +333,7 @@ def test_auto_mode_uses_rich_revision_profile_for_network_device() -> None:
         ("Cisco", "Cisco IOS XE Catalyst 3850 switch", "WS-C3850-48P"),
         ("Aruba", "ArubaOS-CX 6300 Switch", "JL658A 6300M"),
         ("HPE", "HPE ArubaOS-CX 6200 Switch", "JL725A 6200F"),
+        ("HPE ANW", "HPE ANW JL659A 6300M 48SR5 CL6 PoE 4SFP56 Swch FL.10.18.1002", "JL659A"),
         ("Juniper", "Junos EX4100 switch", "EX4100-48P"),
         ("Juniper", "Junos EX4300 switch", "EX4300-48P"),
         ("Juniper", "Junos EX4400 switch", "EX4400-48P"),
@@ -460,6 +511,59 @@ def test_auto_mode_collects_aruba_cx_vsf_member_inventory() -> None:
         "CN-CX6300-02",
     ]
     assert all(member.software_revision == "FL.10.15" for member in system.stack_members)
+
+
+@pytest.mark.parametrize("mode", ["auto", "brief"])
+@pytest.mark.parametrize(
+    ("stack_model", "member_models", "expected"),
+    [
+        pytest.param("", {1: "C9500-32C", 2: "C9500-32C"}, "C9500-32C", id="blank-stack-row"),
+        pytest.param("", {1: "JL659A"}, "JL659A", id="blank-stack-row-one-member"),
+        pytest.param("", {1: "C9300-24P", 2: "C9300-48U"}, "C9300-24P", id="mixed-members"),
+        pytest.param("", {1: "", 2: "C9300-48U"}, "C9300-48U", id="first-member-blank"),
+        pytest.param("", {1: "", 2: ""}, None, id="no-model-anywhere"),
+    ],
+)
+def test_blank_stack_model_falls_back_to_lowest_member(
+    mode: str,
+    stack_model: str,
+    member_models: dict[int, str],
+    expected: str | None,
+) -> None:
+    """A stack row without a model must not leave the platform model blank."""
+
+    system = _collect_stack(mode, stack_model, member_models)
+
+    assert system.model == expected
+    assert [member.member_number for member in system.stack_members] == sorted(member_models)
+
+
+def test_full_mode_falls_back_when_selected_chassis_has_no_model() -> None:
+    """Full mode still selects a chassis row first, but not a blank model."""
+
+    system = _collect_stack("full", "", {1: "C9300-48U", 2: ""})
+
+    assert system.serial_number == "SER2"
+    assert system.model == "C9300-48U"
+
+
+@pytest.mark.parametrize("mode", ["auto", "brief"])
+def test_reported_stack_model_wins_over_member_model(mode: str) -> None:
+    """The stack row may carry the model of a member that is not the lowest."""
+
+    system = _collect_stack(mode, "C9300-48U", {1: "C9300-24P", 2: "C9300-48U"})
+
+    assert system.model == "C9300-48U"
+
+
+@pytest.mark.parametrize("mode", ["auto", "brief"])
+def test_blank_stack_serial_stays_blank(mode: str) -> None:
+    """Serials drive device matching, so a member's serial is not promoted."""
+
+    system = _collect_stack(mode, "", {1: "C9500-32C", 2: "C9500-32C"})
+
+    assert system.serial_number is None
+    assert [member.serial_number for member in system.stack_members] == ["SER1", "SER2"]
 
 
 def test_auto_mode_collects_juniper_virtual_chassis_without_stack_root() -> None:

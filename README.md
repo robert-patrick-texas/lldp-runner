@@ -373,6 +373,8 @@ chassis rows provide a conservative fallback for agents that omit the stack
 container. This standards-first path covers Cisco Catalyst StackWise, Aruba CX
 VSF, Juniper EX Virtual Chassis, and other conforming switch platforms without
 changing the logical host identity represented by the management IP/hostname.
+When neither the system description nor the stack itself gives a model, the
+platform model is that of the lowest-numbered member that reports one.
 Regression coverage explicitly includes the expected Catalyst 9200, 9300, 9500,
 3650, and 3850; Aruba/HPE CX 6200 and 6300; and Juniper EX 4100, 4300, 4400,
 4600, and 4650 platform families for automatic rich ENTITY identity selection.

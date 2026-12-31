@@ -7,7 +7,9 @@
 [[classification.evidence_rules]]
 label = "hpe-cx6300-by-name-and-lldp"
 category = "managed_device"
-name_patterns = ['(?i)-6300(?:\.|$)', '(?i)-6200(?:\.|$)']
+# Matches names such as access-6300, access-6300-2, and access-6300.example.net.
+name_patterns = ['(?i)-6300(?:-\d+)?(?:\.|$)', '(?i)-6200(?:-\d+)?(?:\.|$)']
 # Optional CIDR corroboration can be added when desired:
 # networks = ["198.18.0.0/15", "198.19.0.0/16"]
-field_patterns = { remote_description = ['(?i)^HPE\s+ANW\s+JL', '(?i)^Aruba\s+JL'] }
+# The part number after the vendor varies (JL659A, R8S89A), so it is not matched.
+field_patterns = { remote_description = ['(?i)^HPE\s+ANW\s+', '(?i)^Aruba\s+'] }

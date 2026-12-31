@@ -36,6 +36,24 @@
   beside the source are never published. It stops instead of publishing when
   the directory holds `.git` but git cannot answer. An exported or installed
   tree publishes as before.
+- Fix a missing platform model in `entity_mib_mode` `auto` and `brief` when a
+  switch reports a stack row without a model. The model now comes from the
+  lowest-numbered stack member that reports one; a model from `sysDescr` or the
+  stack row still wins. Seen on Catalyst 9500 StackWise Virtual pairs, the
+  Catalyst 3560CX-12PD-S, and Aruba CX 6300M. The top-level serial number stays
+  blank on these devices, because serials drive device matching and each member
+  keeps its own.
+- Recognize Aruba CX switches by their SNMP enterprise number, 47196, as
+  manufacturer `HPE ANW`, read their release (such as `FL.10.18.1002`) from
+  `sysDescr`, and request hardware, firmware, and software revisions for them
+  in `auto` mode. Switches on older firmware that call themselves `Aruba` also
+  become `HPE ANW`: check filters on the manufacturer and `cdp_manufacturers`.
+- `configs/conf.d/classification-hpe.toml.example` now matches numbered switch
+  names such as `access-6300-2` and every Aruba CX part number, not only those
+  that start with `JL`. An active copy of the file needs the same change.
+- The first `diff` against a discovery made before these fixes reports the new
+  manufacturer, model, version, and revision values as changes on the affected
+  switches.
 
 ## 0.39.1 - 2026-10-24
 

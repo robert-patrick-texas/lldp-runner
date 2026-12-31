@@ -22,6 +22,7 @@ ENTERPRISE_MANUFACTURERS: dict[int, str] = {
     14823: "Aruba",
     25461: "Palo Alto Networks",
     30065: "Arista",
+    47196: "HPE ANW",
 }
 
 
@@ -376,6 +377,9 @@ def infer_model_version(system: SystemDetails) -> tuple[str | None, str | None]:
         r"(?i)\bVersion\s+([^,;\s]+)",
         r"(?i)\bJUNOS\s+([^,;\s]+)",
         r"(?i)\bEOS[- ]?([^,;\s]+)",
+        # Aruba CX ends sysDescr with a bare release such as FL.10.18.1002. No
+        # comma may come first: ArubaOS-Switch ends with ", ROM <boot release>".
+        r"^(?:HPE ANW|Aruba)\s[^,]*\s([A-Z]{2}\.\d{2}\.\d{2}\.\d{4}\S*)\s*$",
     ]
     for pattern in version_patterns:
         match = re.search(pattern, text)

@@ -2514,6 +2514,13 @@ entity and every detected member index. Unknown and virtual identities stay on
 the brief profile so auto mode is conservative when device type cannot be
 established.
 
+Some agents leave `entPhysicalModelName` blank on the `stack(11)` row. If
+`sysDescr` gave no model either, the top-level model comes from the
+lowest-numbered member that reports one, because ENTITY-MIB does not say which
+member is active. A model on the selected row always wins. The top-level serial
+number has no such fallback: serials are identity evidence, and each member
+already carries its own.
+
 Member numbering prefers non-negative `entPhysicalParentRelPos`. When a switch
 agent does not provide useful relative positions, LLDP-Runner conservatively
 recognizes common labels such as switch/member/chassis/FPC/slot followed by a

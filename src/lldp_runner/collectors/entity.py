@@ -82,6 +82,7 @@ _AUTO_RICH_MANUFACTURERS = frozenset(
         "cisco",
         "f5",
         "gigamon",
+        "hpe anw",
         "juniper",
         "kemp",
         "palo alto networks",
@@ -263,7 +264,8 @@ def _select_full_columns(
 
     Chassis is still ranked ahead of stack and module rows so ``full`` does not
     change the top-level identity behavior operators had before stack inventory
-    was added. Member inventory is additive and does not redefine those fields.
+    was added. Member inventory is additive: it fills a top-level model that is
+    still blank and redefines nothing else.
     """
 
     candidates: list[tuple[int, int, dict[int, object]]] = []
@@ -803,3 +805,11 @@ async def enrich_system_from_entity_mib(
 
     if columns:
         _apply_identity_columns(system, columns)
+    if not system.model:
+        # Some agents leave the stack row's model blank (Catalyst 9500 StackWise
+        # Virtual, Catalyst 3560-CX, Aruba CX 6300). Members are sorted by
+        # position, so this is the lowest-numbered member that reports a model.
+        system.model = next(
+            (member.model for member in system.stack_members if member.model),
+            None,
+        )
